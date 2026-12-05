@@ -131,14 +131,14 @@ function lineChart(fig,o){
     const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
     const n=o.x.length,small=W<520,L=40,R=46,T=10,B=24,iw=W-L-R,ih=H-T-B;
     const all=o.series.flatMap(q=>q.v).concat(o.target?[o.target]:[]);
-    const ticks=niceTicks(Math.min(0,...all),Math.max(1,...all),small?4:5),lo=ticks[0],hi=ticks[ticks.length-1];
+    const ticks=niceTicks(Math.min(0,...all),Math.max(1,...all),small?3:4),lo=ticks[0],hi=ticks[ticks.length-1];
     const X=i=>L+(n<2?iw/2:i/(n-1)*iw),Y=v=>T+ih-(v-lo)/(hi-lo)*ih;
     let h=ticks.map(v=>`<line x1="${L}" x2="${L+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('');
     if(lo<0)h+=`<line x1="${L}" x2="${L+iw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-opacity=".5"/>`;
     if(o.target)h+=`<line x1="${L}" x2="${L+iw}" y1="${Y(o.target)}" y2="${Y(o.target)}" stroke="var(--red)" stroke-dasharray="4 4"/><text x="${L+iw}" y="${Y(o.target)-5}" text-anchor="end">Ziel ${o.target}</text>`;
     const step=Math.max(1,Math.ceil(n/(small?4:7)));
     for(let i=0;i<n;i+=step)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${esc(o.x[i])}</text>`;
-    for(const q of o.series)h+=`<path d="${q.v.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${q.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for(const q of o.series)h+=`<path d="${q.v.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="${q.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(n-1)}" cy="${Y(q.v[n-1])}" r="3.5" fill="${q.c}"/>`;
     // Direktbeschriftung am Linienende, gegen Überlappung verschoben
     const ends=o.series.map(q=>({q,y:Y(q.v[n-1])})).sort((a,b)=>a.y-b.y);
     for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;
@@ -160,11 +160,14 @@ function barChart(fig,o){ // gruppierte Säulen
   const draw=()=>{
     const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
     const n=o.cats.length,m=o.series.length,small=W<520,L=30,R=6,T=10,B=24,iw=W-L-R,ih=H-T-B;
-    const ticks=niceTicks(0,Math.max(1,...o.series.flatMap(q=>q.v)),small?3:4),hi=ticks[ticks.length-1];
+    const mxv=o.stack?Math.max(1,...o.cats.map((_,i)=>o.series.reduce((a,q)=>a+(q.v[i]||0),0))):Math.max(1,...o.series.flatMap(q=>q.v));const ticks=niceTicks(0,mxv,small?3:4),hi=ticks[ticks.length-1];
     const gw=iw/n,bw=Math.max(2,Math.min(22,(gw*.78-(m-1)*2)/m)),Y=v=>T+ih-v/hi*ih;
     let h=ticks.map(v=>`<line x1="${L}" x2="${L+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('');
     const step=Math.max(1,Math.ceil(n/(small?5:12)));
-    o.cats.forEach((c,i)=>{const x0=L+i*gw+(gw-(m*bw+(m-1)*2))/2;
+    o.cats.forEach((c,i)=>{if(o.stack){const sw=Math.max(3,Math.min(26,gw*.62)),x=L+i*gw+(gw-sw)/2;let acc=0;const segs=o.series.map(q=>({q,v:q.v[i]||0})).filter(z=>z.v);
+      segs.forEach((z,j)=>{const y0=Y(acc),y1=Y(acc+z.v);acc+=z.v;const top=j===segs.length-1,r=top?Math.min(4,sw/2,y0-y1):0,gap=j?1.5:0;
+        h+=`<path d="M${x} ${y0-gap}V${y1+r}${r?`Q${x} ${y1} ${x+r} ${y1}H${x+sw-r}Q${x+sw} ${y1} ${x+sw} ${y1+r}`:`H${x+sw}`}V${y0-gap}Z" fill="${z.q.c}"/>`});}
+    const x0=L+i*gw+(gw-(m*bw+(m-1)*2))/2;if(!o.stack)
       o.series.forEach((q,j)=>{const v=q.v[i];if(!v)return;const x=x0+j*(bw+2),y=Y(v),r=Math.min(4,bw/2,(T+ih-y));
         h+=`<path d="M${x} ${T+ih}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+bw-r}Q${x+bw} ${y} ${x+bw} ${y+r}V${T+ih}Z" fill="${q.c}"/>`});
       if(i%step===0)h+=`<text x="${L+i*gw+gw/2}" y="${H-6}" text-anchor="middle">${esc(c)}</text>`;
@@ -179,6 +182,7 @@ function barChart(fig,o){ // gruppierte Säulen
   const ro=new ResizeObserver(draw);ro.observe(fig);obs.push(ro);
 }
 function fig(type,o){charts.push({type,o});return `<div class="fig" data-c="${charts.length-1}"><svg aria-hidden="true"></svg><div class="tip"></div></div>`}
+const seg=(items,cur,attr)=>`<div class="seg">${items.map(([v,l])=>`<button class="chip${String(v)===String(cur)?' on':''}" data-${attr}="${v}">${l}</button>`).join('')}</div>`;
 const legend=names=>`<div class="legend">${names.map(n=>`<span><i style="background:${colorOf(n)}"></i>${esc(n)}</span>`).join('')}</div>`;
 function gameChart(g){
   const run=g.players.map(()=>0);
@@ -236,7 +240,7 @@ function renderGame(g){
   const d=ui.draft[g.id]||{},ng=ui.neg[g.id]||{},ac=ui.ace[g.id]||{},jo=ui.jol[g.id]||{};
   return `<div class="duo"><section class="card"><h2>${ui.edit&&ui.edit.g===g.id?(g.kor.includes(ui.edit.k)?'Korrektur':'Runde '+roundNo(g,ui.edit.k))+' bearbeiten':'Runde '+(nRounds(g)+1)+' eintragen'}</h2>
   ${reached?`<div class="goal" style="margin:0 0 12px"><span>${(()=>{const tn=tieNeed(g);return tn?`Gleichstand ${tn.kind==='win'?'an der Spitze':'am Ende'} (${esc(tn.ps.join(', '))}). Beim Beenden wird eine Karte gezogen.`:`${esc(g.players[order[0]])} hat 1.000 erreicht. Beim Beenden gewinnt ${esc(g.players[order[0]])}, ${esc(g.players[order[n-1]])} verliert.`})()}</span><button class="pri sm" data-finish>Spiel beenden</button></div>`:''}
-  <form class="roundf" data-g="${esc(g.id)}"><div class="ent hd"><span></span><span>Punkte</span><span class="pm"></span><span>J</span><span>A</span></div>${g.players.map((p,i)=>`<div class="ent"><label for="p${i}"><span>${esc(p)}${dealerAt(g,nRounds(g))===i?'<em class="gibt">gibt</em>':''}</span></label><input id="p${i}" data-i="${i}" inputmode="numeric" autocomplete="off" placeholder="0" value="${esc(d[i]??'')}"${ui.err&&!ui.kor[g.id]&&(isNaN(parse(d[i]))||parse(d[i])%5!==0)?' class="bad"':''}><button type="button" class="pm ${ng[i]?'pri':''}" data-neg="${i}" aria-pressed="${!!ng[i]}" aria-label="Vorzeichen ${esc(p)}">±</button><input data-jl="${i}" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Jolly gehoben ${esc(p)}" value="${jo[i]||''}" style="text-align:center"><input data-ac="${i}" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Asse ${esc(p)}" value="${ac[i]||''}" style="text-align:center"></div>`).join('')}
+  <form class="roundf" data-g="${esc(g.id)}"><div class="ent hd"><span></span><span>Punkte</span><span class="pm"></span><span>J</span><span>A</span></div>${g.players.map((p,i)=>`<div class="ent"><label for="p${i}"><span>${esc(p)}${dealerAt(g,nRounds(g))===i?'<em class="gibt">gibt</em>':''}</span></label><input id="p${i}" data-i="${i}" inputmode="numeric" enterkeyhint="${i<g.players.length-1?'next':'done'}" autocomplete="off" placeholder="0" value="${esc(d[i]??'')}"${ui.err&&!ui.kor[g.id]&&(isNaN(parse(d[i]))||parse(d[i])%5!==0)?' class="bad"':''}><button type="button" class="pm ${ng[i]?'pri':''}" data-neg="${i}" aria-pressed="${!!ng[i]}" aria-label="Vorzeichen ${esc(p)}">±</button><input data-jl="${i}" inputmode="numeric" enterkeyhint="${i<g.players.length-1?'next':'done'}" autocomplete="off" placeholder="0" aria-label="Jolly gehoben ${esc(p)}" value="${jo[i]||''}" style="text-align:center"><input data-ac="${i}" inputmode="numeric" enterkeyhint="${i<g.players.length-1?'next':'done'}" autocomplete="off" placeholder="0" aria-label="Asse ${esc(p)}" value="${ac[i]||''}" style="text-align:center"></div>`).join('')}
   ${ui.kor[g.id]?`<p class="err" style="background:#fff4d6;color:#5a4100">Korrektur-Modus: Diese Zeile zählt nicht als Runde, Werte wie +1 sind erlaubt.</p>`:''}
   ${ui.err?`<p class="err" role="alert">${esc(ui.err)}</p>`:''}
   <div class="row" style="margin-top:8px">${ui.edit&&ui.edit.g===g.id?`<button class="pri" style="flex:1">Änderung speichern</button><button type="button" class="ghost" data-cancel>Abbrechen</button>`:`<button class="pri" style="flex:1">Runde speichern</button>`}</div></form><div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);gap:6px">${g.rounds.length&&!(ui.edit&&ui.edit.g===g.id)?`<button type="button" class="ghost sm" data-undo data-g2="${esc(g.id)}">Letzte Runde löschen</button>`:''}<button class="ghost sm" data-finish>Spiel beenden</button><button class="ghost sm danger" data-del="${esc(g.id)}">${ui.confirm===g.id?'Wirklich verwerfen?':'Verwerfen'}</button></div></section>
@@ -268,10 +272,9 @@ function renderHist(){
 function nbCard(list,names){
   const M={};for(const g of list){const r=result(g),n=g.players.length;g.players.forEach((x,i)=>{const y=g.players[predOf(n,i)],o=(M[x+'|'+y]||(M[x+'|'+y]={g:0,w:0,l:0}));o.g++;if(r.win.includes(x))o.w++;if(r.lose.includes(x))o.l++;});}
   const m=ui.nbm||'w',col=m==='w'?'31,138,95':'209,36,47';
-  const cell=(x,y)=>{const o=M[x+'|'+y];if(x===y)return '<td class="nbx"></td>';if(!o)return '<td class="nbx">–</td>';const v=(m==='w'?o.w:o.l)/o.g;return `<td style="background:rgba(${col},${(v*1.6).toFixed(2)});${v>.45?'color:#fff':''}"><b>${m==='w'?o.w:o.l}</b><small>in ${o.g} Spielen</small></td>`};
-  return `<section class="card"><h2>Sitznachbarn</h2><p class="sub">Wie oft jemand gewonnen oder verloren hat, je nachdem wer direkt vor ihm sitzt. Je dunkler, desto öfter im Verhältnis zu den gemeinsamen Spielen. Spielrichtung Platz 1, 2, 4, 3.</p>
-  <div class="chips"><button class="chip${m==='w'?' on':''}" data-nbm="w">Gewinnt</button><button class="chip${m==='l'?' on':''}" data-nbm="l">Verliert</button></div>
-  <div class="scroll"><table class="nb"><thead><tr><th></th>${names.map(y=>`<th>hinter ${esc(y)}</th>`).join('')}</tr></thead><tbody>${names.map(x=>`<tr><th>${esc(x)}</th>${names.map(y=>cell(x,y)).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  const cell=(x,y)=>{const o=M[x+'|'+y];if(x===y)return '<td class="nbx"></td>';if(!o)return '<td class="nbx">–</td>';const c=m==='w'?o.w:o.l,v=c/o.g;return `<td style="background:rgba(${col},${Math.min(.9,v*1.8).toFixed(2)});${v>.33?'color:#fff':''}" title="${c} von ${o.g} Spielen"><b>${Math.round(v*100)} %</b><small>${c}/${o.g}</small></td>`};
+  return `<section class="card"><div class="ch"><h2>Sitznachbarn</h2>${seg([['w','Siege'],['l','Niederlagen']],m,'nbm')}</div><p class="sub">Zeile sitzt direkt hinter Spalte</p>
+  <div class="scroll"><table class="nb"><thead><tr><th></th>${names.map(y=>`<th>${esc(y)}</th>`).join('')}</tr></thead><tbody>${names.map(x=>`<tr><th>${esc(x)}</th>${names.map(y=>cell(x,y)).join('')}</tr>`).join('')}</tbody></table></div></section>`;
 }
 function h2hCard(list,names){
   if(names.length<2)return '';
@@ -309,22 +312,22 @@ function funFacts(list){
   const prs=Object.values(pr).filter(o=>o.g>=5);
   const bw=prs.slice().sort((a,b)=>b.w/b.g-a.w/a.g||b.w-a.w)[0],bl=prs.slice().sort((a,b)=>b.l/b.g-a.l/a.g||b.l-a.l)[0];
   const mp=minPerRound(),tr=list.reduce((x,g)=>x+nRounds(g),0),hrs=tr*mp.m/60;
-  F.push({l:'Zeit am Spieltisch',v:'ca. '+Math.round(hrs)+' Stunden',d:'das sind '+(hrs/24).toFixed(1).replace('.',',')+' volle Tage'});
-  F.push({l:'Beste Runde',v:'+'+hi.v,d:hi.p+' am '+D(hi.g),g:hi.g,k:hi.k,i:hi.i});
-  F.push({l:'Schlimmste Runde',v:'−'+Math.abs(lo.v),d:lo.p+' am '+D(lo.g),g:lo.g,k:lo.k,i:lo.i});
-  F.push({l:'Längste Siegesserie',v:ws.v+' Spiele',d:ws.p+' hintereinander'});
-  F.push({l:'Längste Pechsträhne',v:ls.v+' Spiele',d:ls.p+' verliert hintereinander'});
-  if(bw)F.push({l:'Gewinnt am öftesten hinter',v:bw.x+' hinter '+bw.y,d:bw.w+' Siege in '+bw.g+' Spielen ('+Math.round(bw.w/bw.g*100)+' %), '+bw.x+' sitzt direkt nach '+bw.y});
-  if(bl)F.push({l:'Verliert am öftesten hinter',v:bl.x+' hinter '+bl.y,d:bl.l+' Niederlagen in '+bl.g+' Spielen ('+Math.round(bl.l/bl.g*100)+' %)'});
-  {const jmc={};for(const g of list)g.jolly.forEach(a=>{if(a)a.forEach((v,i)=>{if(v<0)jmc[g.players[i]]=(jmc[g.players[i]]||0)-v;});});const top=Object.entries(jmc).sort((a,b)=>b[1]-a[1])[0];if(top)F.push({l:'Meiste Jolly im Minus',v:top[1]+'×',d:top[0]+' hatte am öftesten einen Jolly in der Hand'});}
-  F.push({l:'Größte Aufholjagd',v:comeback.v+' Punkte',d:comeback.p+' lag zurück und gewann am '+D(comeback.g),g:comeback.g,k:comeback.k,i:comeback.i});
-  F.push({l:'Knappster Sieg',v:close.v+' Punkte',d:close.p+' vorne am '+D(close.g),g:close.g});
-  F.push({l:'Schnellstes Spiel',v:fast.v+' Runden',d:fast.p+' gewinnt am '+D(fast.g),g:fast.g});
-  F.push({l:'Längstes Spiel',v:slow.v+' Runden',d:'am '+D(slow.g),g:slow.g});
-  F.push({l:'Meiste Minusrunden',v:neg.v+'× in einem Spiel'.replace(' in einem Spiel',''),d:neg.p+' in einem Spiel am '+D(neg.g),g:neg.g});
+  F.push({l:'Zeit am Spieltisch',v:Math.round(hrs)+' Std.',d:(hrs/24).toFixed(1).replace('.',',')+' volle Tage'});
+  F.push({l:'Beste Runde',v:'+'+hi.v,d:hi.p+' · '+D(hi.g),g:hi.g,k:hi.k,i:hi.i});
+  F.push({l:'Schlimmste Runde',v:'−'+Math.abs(lo.v),d:lo.p+' · '+D(lo.g),g:lo.g,k:lo.k,i:lo.i});
+  F.push({l:'Längste Siegesserie',v:ws.v+' Siege',d:ws.p});
+  F.push({l:'Längste Pechsträhne',v:ls.v+' Niederlagen',d:ls.p});
+  if(bw)F.push({l:'Gewinnt oft hinter',v:bw.x+' hinter '+bw.y,d:Math.round(bw.w/bw.g*100)+' % Siege'});
+  if(bl)F.push({l:'Verliert oft hinter',v:bl.x+' hinter '+bl.y,d:Math.round(bl.l/bl.g*100)+' % Niederlagen'});
+  {const jmc={};for(const g of list)g.jolly.forEach(a=>{if(a)a.forEach((v,i)=>{if(v<0)jmc[g.players[i]]=(jmc[g.players[i]]||0)-v;});});const top=Object.entries(jmc).sort((a,b)=>b[1]-a[1])[0];if(top)F.push({l:'Meiste Jolly im Minus',v:top[1]+'×',d:top[0]});}
+  F.push({l:'Größte Aufholjagd',v:comeback.v+' Pkt.',d:comeback.p+' · '+D(comeback.g),g:comeback.g,k:comeback.k,i:comeback.i});
+  F.push({l:'Knappster Sieg',v:close.v+' Pkt.',d:close.p+' · '+D(close.g),g:close.g});
+  F.push({l:'Schnellstes Spiel',v:fast.v+' Runden',d:fast.p+' · '+D(fast.g),g:fast.g});
+  F.push({l:'Längstes Spiel',v:slow.v+' Runden',d:D(slow.g),g:slow.g});
+  F.push({l:'Meiste Minusrunden',v:neg.v+'×',d:neg.p+' · '+D(neg.g),g:neg.g});
   return F;
 }
-function factsHtml(FF){return FF.length?`<div class="facts">${FF.map(f=>{const inner=`<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${esc(f.d)}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go">Spiel ansehen →</span></button>`:`<div>${inner}</div>`}).join('')}</div>`:''}
+function factsHtml(FF){return FF.length?`<div class="facts">${FF.map(f=>{const inner=`<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${esc(f.d)}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go" aria-hidden="true">›</span></button>`:`<div>${inner}</div>`}).join('')}</div>`:''}
 const catOf=(g,i)=>{const pl=places(g),n=g.players.length;return pl[i]===n&&n>1?3:Math.min(pl[i],3)-1};
 const CN=['Gewonnen','Platz 2','Platz 3','Verloren'];
 function formOf(name,k){return games.filter(g=>g.status==='done'&&g.rounds.length&&g.players.includes(name)).sort(byDate).slice(-k).map(g=>({g,c:catOf(g,g.players.indexOf(name))}))}
@@ -430,8 +433,8 @@ function renderStats(){
   const mk=[...new Set(list.filter(g=>!g.nodate).map(g=>g.date.slice(0,7)))].sort();
   const mlab=k=>MON[+k.slice(5)-1].slice(0,3)+(ui.year==='alle'?' '+k.slice(2,4):'');
   const perM=fn=>names.map(n=>({n,c:colorOf(n),v:mk.map(k=>list.filter(g=>(!g.nodate&&g.date.startsWith(k))&&fn(g).includes(n)).length)}));
-  const bw=fig('bar',{cats:mk.map(mlab),series:perM(g=>result(g).win),tipT:i=>'Siege '+MON[+mk[i].slice(5)-1]+' '+mk[i].slice(0,4)});
-  const bl=fig('bar',{cats:mk.map(mlab),series:perM(g=>result(g).lose),tipT:i=>'Niederlagen '+MON[+mk[i].slice(5)-1]+' '+mk[i].slice(0,4)});
+  const PMm=ui.pm||'w';
+  const bm=fig('bar',{stack:true,cats:mk.map(mlab),series:perM(g=>PMm==='w'?result(g).win:result(g).lose),tipT:i=>(PMm==='w'?'Siege ':'Niederlagen ')+MON[+mk[i].slice(5)-1]+' '+mk[i].slice(0,4)});
   // Monatsbilanz eines Spielers
   const mrows=mk.map(k=>{const s=stats(list.filter(g=>(!g.nodate&&g.date.startsWith(k))&&g.players.includes(ui.who))).find(x=>x.n===ui.who);return {k,all:list.filter(g=>(!g.nodate&&g.date.startsWith(k))).length,s}});
   const maxM=Math.max(1,...mrows.map(r=>r.s?r.s.g:0));
@@ -439,30 +442,36 @@ function renderStats(){
   const AL=L.filter(s=>s.ar).sort((a,b)=>b.as/b.ar-a.as/a.ar),amax=Math.max(.01,...AL.map(s=>s.as/s.ar));
   const aces=AL.length?`<section class="card"><h2>Asse</h2><p class="sub">Durchschnitt pro gespielter Runde, gezählt seit Asse erfasst werden.</p>${AL.map(s=>`<div class="sb"><b>${esc(s.n)}</b><div class="tr"><i style="width:${s.as/s.ar/amax*100}%;background:${colorOf(s.n)}"></i></div><span>${(s.as/s.ar).toFixed(2).replace('.',',')}</span></div>`).join('')}
   <div class="scroll"><table style="margin-top:10px"><thead><tr><th></th>${AL.map(s=>`<th>${esc(s.n)}</th>`).join('')}</tr></thead><tbody><tr><td>Asse gesamt</td>${AL.map(s=>`<td>${s.as}</td>`).join('')}</tr><tr><td>Runden erfasst</td>${AL.map(s=>`<td>${s.ar}</td>`).join('')}</tr><tr><td>Ø pro Runde</td>${AL.map(s=>`<td>${(s.as/s.ar).toFixed(2).replace('.',',')}</td>`).join('')}</tr><tr><td>Meiste in einer Runde</td>${AL.map(s=>`<td>${s.amax}</td>`).join('')}</tr></tbody></table></div></section>`
-   :`<section class="card"><h2>Asse</h2><p class="mute">Asse zählst du ab jetzt beim Eintragen jeder Runde mit. Sobald ein Spiel mit erfassten Assen beendet ist, steht hier, wer im Schnitt die meisten bekommt. Die alten Spiele aus dem Excel haben keine Asse.</p></section>`;
+   :'';
   const JL=L.filter(s=>s.jr).sort((a,b)=>b.js/b.jr-a.js/a.jr),jmax=Math.max(.01,...JL.map(s=>s.js/s.jr));
   const JM=JL.slice().sort((a,b)=>b.jm-a.jm),jmm=Math.max(1,...JM.map(s=>s.jm));
   const jminus=`<h3 style="margin-top:18px">Jolly im Minus</h3><p class="sub">Wie oft jemand am Rundenende einen Jolly in der Hand hatte.</p>${JM.map(s=>`<div class="sb"><b>${esc(s.n)}</b><div class="tr"><i style="width:${s.jm/jmm*100}%;background:var(--red)"></i></div><span>${s.jm}×</span></div>`).join('')}`;
   const jol=JL.length?`<section class="card"><h2>Jolly</h2><h3 style="margin-top:0">Gehoben</h3><p class="sub">Durchschnitt gehobener Jolly pro gespielter Runde.</p>${JL.map(s=>`<div class="sb"><b>${esc(s.n)}</b><div class="tr"><i style="width:${s.js/s.jr/jmax*100}%;background:${colorOf(s.n)}"></i></div><span>${(s.js/s.jr).toFixed(2).replace('.',',')}</span></div>`).join('')}${jminus}
   <div class="scroll"><table style="margin-top:10px"><thead><tr><th></th>${JL.map(s=>`<th>${esc(s.n)}</th>`).join('')}</tr></thead><tbody><tr><td>Jolly gehoben</td>${JL.map(s=>`<td>${s.js}</td>`).join('')}</tr><tr><td>Runden erfasst</td>${JL.map(s=>`<td>${s.jr}</td>`).join('')}</tr><tr><td>Ø pro Runde</td>${JL.map(s=>`<td>${(s.js/s.jr).toFixed(2).replace('.',',')}</td>`).join('')}</tr><tr><td>Runden mit Jolly</td>${JL.map(s=>`<td>${Math.round(s.jany/s.jr*100)} %</td>`).join('')}</tr><tr><td>Meiste in einer Runde</td>${JL.map(s=>`<td>${s.jmax}</td>`).join('')}</tr><tr><td>Jolly im Minus</td>${JL.map(s=>`<td>${s.jm}</td>`).join('')}</tr></tbody></table></div></section>`
-   :`<section class="card"><h2>Jolly gehoben</h2><p class="mute">Gehobene Jolly zählst du beim Eintragen jeder Runde mit. Nach dem ersten beendeten Spiel siehst du hier, wer wie viele hebt.</p></section>`;
+   :'';
   const PC=['var(--p1)','var(--p2)','var(--p3)','var(--red)'],PN=['Gewonnen','Platz 2','Platz 3','Verloren'];
   const SS=[0,1,2,3].map(()=>({g:0,c:[0,0,0,0],pts:0}));
   for(const g of list){const t=totals(g),pl=places(g),n=g.players.length;g.players.forEach((_,i)=>{if(i>3)return;const x=SS[i];x.g++;x.pts+=t[i];x.c[pl[i]===n&&n>1?3:Math.min(pl[i],3)-1]++;});}
-  const sbarc=fig('bar',{cats:['Platz 1','Platz 2','Platz 3','Platz 4'],series:['Gewonnen','Platz 2','Platz 3','Verloren'].map((nm,k)=>({n:nm,c:['var(--p1)','var(--p2)','var(--p3)','var(--red)'][k],v:SS.map(x=>x.c[k])})),tipT:i=>'Sitzplatz '+(i+1)+' · '+SS[i].g+' Spiele',keep:true});
-  const pbar=fig('bar',{cats:L.map(s=>s.n),series:PN.map((n,k)=>({n,c:PC[k],v:L.map(s=>s.c[k])})),tipT:i=>L[i].n+' · '+L[i].g+' Spiele',keep:true});
-  return yc+`<section class="card"><div class="kpis">${gamesKpi(list.length,ui.year)}<div class="kpi"><b>${rounds}</b><span class="mute">Runden</span></div><div class="kpi"><b>${(rounds/list.length).toFixed(1).replace('.',',')}</b><span class="mute">Ø Runden/Spiel</span></div></div>${factsHtml(FF)}</section>
-  <section class="card"><h2>${esc(top)} ${head}</h2><p class="sub">${MN[M]} aufsummiert über alle Spiele${ui.year==='alle'?'':' in '+ui.year}. Tippen zeigt den Stand.</p>${mchips}${legend(names)}${lc}</section>
-  <section class="card"><h2>Auswertung</h2><p class="sub">Platzierungen pro Person. Tippen zeigt die Werte, ein Name öffnet die Spielerseite.</p>${LEG}${pbar}<div class="scroll" style="margin-top:12px"><table><thead><tr><th></th>${L.map(s=>`<th><button class="plink" data-player="${esc(s.n)}">${esc(s.n)}</button></th>`).join('')}</tr></thead><tbody><tr><td>Form (letzte 5)</td>${L.map(s=>`<td>${formHtml(s.n,5)}</td>`).join('')}</tr>${[['Spiele',s=>s.g],['Gewonnen',s=>s.c[0]],['Platz 2',s=>s.c[1]],['Platz 3',s=>s.c[2]],['Verloren',s=>s.c[3]],['Gewonnen %',s=>Math.round(s.c[0]/s.g*100)+' %'],['Verloren %',s=>Math.round(s.c[3]/s.g*100)+' %'],['Ø Endstand',s=>avgPts(s)]].map(([l,f])=>`<tr><td>${l}</td>${L.map(s=>`<td>${f(s)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${blockNote(ui.year)}</section>
-  <section class="card"><h2>Sitzplätze</h2><p class="sub">Wie oft auf welchem Platz gewonnen, Platz 2 und 3 erreicht oder verloren wurde. Tippen zeigt die Werte.</p>${LEG}${sbarc}<div class="seatstat">${SS.map((x,k)=>`<div>${seatImg(k,48)}<span class="mute">Platz ${k+1}</span><b>${x.g?Math.round(x.c[0]/x.g*100):0} %</b><span class="mute">Siege</span><span class="mute" style="display:block">Ø ${x.g?avgPts(x):0} Pkt.</span></div>`).join('')}</div></section>
+  const pct=(a,b)=>b?Math.round(a/b*100):0;
+  const mbar=c=>{const t=c.reduce((a,v)=>a+v,0)||1;return `<div class="tr thin">${c.map((v,k)=>v?`<i class="c${k+1}" style="width:${v/t*100}%"></i>`:'').join('')}</div>`};
+  return yc+`<section class="card"><div class="kpis">${gamesKpi(list.length,ui.year)}<div class="kpi"><b>${rounds}</b><span class="mute">Runden</span></div><div class="kpi"><b>${(rounds/list.length).toFixed(1).replace('.',',')}</b><span class="mute">Ø Runden pro Spiel</span></div></div></section>
+  <section class="card"><h2>Fun Facts</h2>${factsHtml(FF)}</section>
+  <section class="card"><div class="ch"><h2>${esc(top)} ${head}</h2>${seg([[0,'Siege'],[1,'Platz 2'],[2,'Platz 3'],[3,'Niederlagen']],M,'metric')}</div>${lc}</section>
+  <section class="card"><h2>Platzierungen</h2>${LEG}
+  ${L.map(s=>`<div class="sb"><button class="plink" data-player="${esc(s.n)}">${esc(s.n)}</button>${sbar(s.c,s.g)}<span>${s.g}</span></div>`).join('')}
+  <div class="scroll"><table class="kt"><thead><tr><th></th>${L.map(s=>`<th>${esc(s.n)}</th>`).join('')}</tr></thead><tbody>
+  <tr><td>Form</td>${L.map(s=>`<td>${formHtml(s.n,5)}</td>`).join('')}</tr>
+  <tr><td>Siege</td>${L.map(s=>`<td><b>${pct(s.c[0],s.g)} %</b></td>`).join('')}</tr>
+  <tr><td>Niederlagen</td>${L.map(s=>`<td>${pct(s.c[3],s.g)} %</td>`).join('')}</tr>
+  <tr><td>Ø Endstand</td>${L.map(s=>`<td>${avgPts(s)}</td>`).join('')}</tr></tbody></table></div>
+  ${blockN(ui.year)?`<p class="foot">inkl. ${blockN(ui.year)} Spiele aus dem Block (nur Platzierungen)</p>`:''}</section>
+  <section class="card"><h2>Sitzplätze</h2><div class="seatstat">${SS.map((x,k)=>`<div>${seatImg(k,52)}<b>${pct(x.c[0],x.g)} %</b><span class="mute">Siege</span>${mbar(x.c)}<span class="mute">Ø ${x.g?avgPts(x):0}</span></div>`).join('')}</div></section>
   ${nbCard(list,L.map(x=>x.n))}
-  <section class="card"><h2>Platzierungen</h2>${LEG}${L.map(s=>`<div class="sb"><b>${esc(s.n)}</b>${sbar(s.c,s.g)}<span>${s.g}</span></div>`).join('')}</section>
-  <section class="card"><h2>Siege pro Monat</h2>${legend(names)}${bw}</section>
-  <section class="card"><h2>Niederlagen pro Monat</h2>${legend(names)}${bl}</section>
+  ${mk.length?`<section class="card"><div class="ch"><h2>Pro Monat</h2>${seg([['w','Siege'],['l','Niederlagen']],PMm,'pm')}</div>${legend(names)}${bm}</section>`:''}
   ${aces}
   ${jol}
-  <section class="card"><h2>Monatsbilanz</h2><div class="chips">${L.map(s=>`<button class="chip${s.n===ui.who?' on':''}" data-who="${esc(s.n)}">${esc(s.n)}</button>`).join('')}</div>${LEG}
-  ${mrows.map(r=>`<div class="sb"><span>${mlab(r.k)}</span>${r.s?`<div style="width:${r.s.g/maxM*100}%">${sbar(r.s.c,r.s.g)}</div>`:'<div></div>'}<span>${r.all} Sp.</span></div>`).join('')}</section>`;
+  <section class="card"><div class="ch"><h2>Monatsbilanz</h2>${seg(L.map(s=>[s.n,s.n]),ui.who,'who')}</div>${LEG}
+  ${mrows.map(r=>`<div class="sb"><span>${mlab(r.k)}</span>${r.s?`<div style="width:${r.s.g/maxM*100}%">${sbar(r.s.c,r.s.g)}</div>`:'<div></div>'}<span>${r.s?r.s.g:''}</span></div>`).join('')}</section>`;
 }
 
 function render(){
@@ -479,6 +488,10 @@ function render(){
   if(ui.hlScroll&&v==='historie'){const h=document.getElementById('hlgame');if(h){ui.hlScroll=false;requestAnimationFrame(()=>h.scrollIntoView({block:'start'}));}}
 }
 
+// Enter: weiter zum Punktefeld des nächsten Spielers, beim letzten speichern
+$('#app').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const f=e.target.closest&&e.target.closest('form.roundf');if(!f||e.target.tagName!=='INPUT')return;
+  const i=+(e.target.dataset.i??e.target.dataset.jl??e.target.dataset.ac);const nx=f.querySelector('#p'+(i+1));e.preventDefault();
+  if(nx){nx.focus();nx.select&&nx.select();}else f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));});
 $('#app').addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='addP'){const n=$('#pname').value.trim();if(n&&!ui.sel.includes(n)){ui.sel.push(n);ui.extra=(ui.extra||[]).concat(n);render();}}
   if(e.target.classList.contains('roundf')){const g=games.find(x=>x.id===e.target.dataset.g);if(g)addRound(g);}
@@ -510,6 +523,7 @@ $('#app').addEventListener('click',e=>{
   else if(d.metric!=null){ui.metric=+d.metric;render();}
   else if(d.h2h!=null){const h=ui.h2h.slice();h[+d.h2h]=d.n;ui.h2h=h;render();}
   else if(d.nbm){ui.nbm=d.nbm;render();}
+  else if(d.pm){ui.pm=d.pm;render();}
   else if(d.player!=null){ui.player=d.player;if(location.hash!=='#spieler')location.hash='spieler';else render();scrollTo(0,0);}
   else if(d.yk){ui[d.yk]=d.yv;render();}
   else if(d.drawgo!=null)drawCards();

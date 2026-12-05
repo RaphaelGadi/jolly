@@ -112,7 +112,7 @@ img.seat{object-fit:contain;flex:none;vertical-align:middle}
 .tile.lead{box-shadow:inset 0 0 0 2px var(--p1)}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .seatstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center;font-size:13px}
-.seatstat div{background:var(--soft);border-radius:12px;padding:8px 4px;line-height:1.3}.seatstat img{display:block;margin:0 auto 4px}.seatstat b{display:block;font-size:16px}
+.seatstat>div{background:var(--soft);border-radius:12px;padding:8px 4px;line-height:1.3}.seatstat img{display:block;margin:0 auto 4px}.seatstat b{display:block;font-size:16px}
 .seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
 .seats div{background:var(--soft);border-radius:12px;padding:8px 4px;text-align:center;font-weight:700}
 .seats div span{display:block;font-size:12px;color:var(--mute);font-weight:500}
@@ -206,6 +206,40 @@ td.w{color:var(--p1);font-weight:700}td.l{color:var(--red);font-weight:700}
 @media(max-width:699px){.desk{display:none}.mob{display:block}.gt .sv{display:block;font-size:17px;font-weight:700}.gt td.rc b{display:block;font-size:12px;font-weight:500;order:2}.gt td.rc{display:table-cell;font-size:12px}.gt td.rc{height:auto}}
 @media(prefers-reduced-motion:reduce){.pl .bar i{transition:none}}
 @media(max-width:600px){nav a{padding:9px 4px;font-size:13.5px}table.rt tfoot tr.prog td{font-size:11px;padding-inline:1px}table.rt th,table.rt td{padding:7px 3px}table.rt th:first-child,table.rt td:first-child{width:30px}table.rt td small{font-size:11px}.ent{grid-template-columns:52px minmax(70px,1fr) 40px 44px 44px;gap:4px}.ent .pm{display:block}.ent span.pm{display:inline}.ent label{font-size:17px}.ent input{font-size:17px}.ent label img{display:none}header nav{margin-left:0;width:100%}nav a{flex:1;justify-content:center}table{font-size:13px}.fig{height:220px}}
+/* Statistik: ruhiger und kompakter */
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+.ch h2{margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg .chip{min-height:30px;padding:3px 11px;font-size:13.5px;background:transparent;border-radius:8px}
+.seg .chip.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.sub{font-size:13px;margin:-4px 0 10px}
+.foot{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.facts{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-top:4px}
+.facts .fact{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.facts>div,.facts .fact{position:relative;padding:10px 12px 11px;border-radius:12px}
+.facts span{font-size:12.5px}
+.facts .fact b,.facts b{font-size:20px}
+.facts .go{position:absolute;top:6px;right:10px;margin:0;font-size:18px;line-height:1;color:var(--mute)}
+.facts .fact:hover .go{color:var(--p1)}
+.sb .plink{justify-self:start;font-weight:700;font-size:15px}
+.sb .tr{height:24px;border-radius:7px}
+.tr.thin{display:flex;gap:2px;height:7px;border-radius:4px;overflow:hidden;margin:7px 6px 6px}
+.tr.thin i{display:block;height:100%}
+.tr.thin i.c1{background:var(--p1)}.tr.thin i.c2{background:var(--p2)}.tr.thin i.c3{background:var(--p3)}.tr.thin i.c4{background:var(--red)}
+table.kt{margin-top:14px}
+table.kt th{font-size:14px;color:var(--ink)}
+table.kt td:first-child{color:var(--mute);font-size:13.5px}
+table.kt td{border-bottom-color:transparent;padding:6px}
+table.kt tbody tr:nth-child(odd) td{background:var(--soft)}
+table.kt tbody tr td:first-child{border-radius:8px 0 0 8px}table.kt tbody tr td:last-child{border-radius:0 8px 8px 0}
+.seatstat{gap:10px;margin-top:4px}
+.seatstat>div{padding:10px 4px 8px}
+.seatstat b{font:400 22px/1.15 "Archivo Black",sans-serif;margin-top:2px}
+table.nb td b{font-size:18px}
+table.nb td small{font-size:11.5px;opacity:.85}
+table.kt .form{gap:2px}table.kt .form i{width:8px;height:8px}
+@media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts .fact b,.facts b{font-size:16.5px}.facts span{font-size:12px}
+table.kt th,table.kt td{padding:5px 3px;font-size:13px}.kpi span{font-size:13px}}
 </style>
 </head>
 <body>
