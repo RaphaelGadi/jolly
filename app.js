@@ -9,8 +9,8 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='15';
-(()=>{const st=document.createElement('style');st.textContent="#wow{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#wow .wowc{width:min(680px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .55s cubic-bezier(.2,1.6,.4,1)}\n#wow b{display:block;font:400 clamp(26px,6.5vw,46px)/1.08 \"Archivo Black\",sans-serif;overflow-wrap:anywhere;color:#1f8a5f;transform:rotate(-3deg);animation:wowwig 1.2s ease-in-out infinite}\n#wow span{display:block;margin-top:16px;font:700 clamp(20px,5vw,28px) Inter,sans-serif}\n#wow small{display:block;margin-top:12px;color:var(--mute);font-size:13px}\n@keyframes wowbg{from{opacity:0}}\n@keyframes wowpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}\n@keyframes wowwig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}\n@media(prefers-reduced-motion:reduce){#wow,#wow .wowc,#wow b{animation:none}}\n#endp{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#endp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#endp .endc{position:relative;width:min(520px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:24px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .6s cubic-bezier(.2,1.6,.4,1)}\n#endp .emo{font-size:clamp(40px,11vw,60px);line-height:1.1}\n#endp .endw b{display:block;font:400 clamp(28px,7vw,44px)/1.1 \"Archivo Black\",sans-serif;color:#1f8a5f;margin-top:6px;overflow-wrap:anywhere}\n#endp .endw span,#endp .endl span{display:block;color:var(--mute);font-size:15px;margin-top:4px}\n#endp .endm{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:16px 0 4px;font-size:15px;color:var(--mute)}\n#endp .endl{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}\n#endp .endl .emo{font-size:clamp(28px,8vw,40px);animation:endsad 2.4s ease-in-out infinite}\n#endp .endl b{display:block;font:700 clamp(19px,5vw,24px) Inter,sans-serif;color:var(--red);margin-top:4px}\n#endp small{display:block;margin-top:14px;color:var(--mute);font-size:13px}\n@keyframes endsad{0%,100%{transform:translateY(0)}50%{transform:translateY(4px) rotate(-4deg)}}\n@media(prefers-reduced-motion:reduce){#endp,#endp .endc,#endp .endl .emo{animation:none}}\n";document.head.append(st)})();
+const APPVER='16';
+(()=>{const st=document.createElement('style');st.textContent="#wow{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#wow .wowc{width:min(680px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .55s cubic-bezier(.2,1.6,.4,1)}\n#wow b{display:block;font:400 clamp(26px,6.5vw,46px)/1.08 \"Archivo Black\",sans-serif;overflow-wrap:anywhere;color:#1f8a5f;transform:rotate(-3deg);animation:wowwig 1.2s ease-in-out infinite}\n#wow span{display:block;margin-top:16px;font:700 clamp(20px,5vw,28px) Inter,sans-serif}\n#wow small{display:block;margin-top:12px;color:var(--mute);font-size:13px}\n@keyframes wowbg{from{opacity:0}}\n@keyframes wowpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}\n@keyframes wowwig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}\n@media(prefers-reduced-motion:reduce){#wow,#wow .wowc,#wow b{animation:none}}\n#endp{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#endp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#endp .endc{position:relative;width:min(520px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:24px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .6s cubic-bezier(.2,1.6,.4,1)}\n#endp .emo{font-size:clamp(40px,11vw,60px);line-height:1.1}\n#endp .endw b{display:block;font:400 clamp(28px,7vw,44px)/1.1 \"Archivo Black\",sans-serif;color:#1f8a5f;margin-top:6px;overflow-wrap:anywhere}\n#endp .endw span,#endp .endl span{display:block;color:var(--mute);font-size:15px;margin-top:4px}\n#endp .endm{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:16px 0 4px;font-size:15px;color:var(--mute)}\n#endp .endl{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}\n#endp .endl .emo{font-size:clamp(28px,8vw,40px);animation:endsad 2.4s ease-in-out infinite}\n#endp .endl b{display:block;font:700 clamp(19px,5vw,24px) Inter,sans-serif;color:var(--red);margin-top:4px}\n#endp small{display:block;margin-top:14px;color:var(--mute);font-size:13px}\n#endp .endtie{margin:12px 0 0;font-weight:600;color:#7a5a00;background:#fff4d6;border-radius:10px;padding:8px}\n@keyframes endsad{0%,100%{transform:translateY(0)}50%{transform:translateY(4px) rotate(-4deg)}}\n@media(prefers-reduced-motion:reduce){#endp,#endp .endc,#endp .endl .emo{animation:none}}\n";document.head.append(st)})();
 let db=null,games=[],local=false,loaded=false,blocks=[],rev=0;
 const API=String(window.JOLLY_API||'');const KEY='jolly-key';
 let key='';try{key=localStorage.getItem(KEY)||''}catch(e){}
@@ -94,17 +94,23 @@ function addRound(g){
   const bad=g.players.filter((_,i)=>p[i]%5!==0);
   if(!isK&&bad.length){ui.err='Punkte gehen nur in 5er-Schritten. Bitte prüfen: '+bad.join(', ')+'.';render();return;}
   ui.err='';
-  if(!isK){const big=g.players.map((nm,i)=>({nm,v:p[i]})).filter(x=>x.v>225);if(big.length)showWow(big);}
+  const big=isK?[]:g.players.map((nm,i)=>({nm,v:p[i]})).filter(x=>x.v>225);
   const ac=isK?null:g.players.map((_,i)=>a[i]||0),jl=isK?null:g.players.map((_,i)=>jo[i]||0),jmr=isK?null:g.players.map((_,i)=>jn[i]||0);
   ui.draft[g.id]={};ui.neg[g.id]={};ui.ace[g.id]={};ui.jol[g.id]={};ui.jmn[g.id]={};ui.kor[g.id]=false;
   const ed=ui.edit&&ui.edit.g===g.id?ui.edit.k:-1;ui.edit=null;
+  if(ed>=0&&big.length)showWow(big);
   if(ed>=0){const rounds=g.rounds.slice(),aces=g.aces.slice(),jolly=g.jolly.slice(),jm=g.jm.slice();rounds[ed]=p;aces[ed]=ac;jolly[ed]=jl;jm[ed]=jmr;
     const kor=g.kor.filter(x=>x!==ed).concat(isK?[ed]:[]).sort((x,y)=>x-y);persist({...g,rounds,aces,jolly,jm,kor});return;}
   const kor=isK?[...g.kor,g.rounds.length]:g.kor;
-  persist({...g,rounds:[...g.rounds,p],aces:[...g.aces,ac],jolly:[...g.jolly,jl],jm:[...g.jm,jmr],ts:[...g.ts,Date.now()],kor});
+  const ng={...g,rounds:[...g.rounds,p],aces:[...g.aces,ac],jolly:[...g.jolly,jl],jm:[...g.jm,jmr],ts:[...g.ts,Date.now()],kor};
+  persist(ng);
+  // Sobald jemand das Ziel erreicht: gleich feiern, beendet wird später mit „Spiel beenden“
+  const hit=Math.max(...totals(g))<g.target&&Math.max(...totals(ng))>=g.target;
+  const party=()=>{if(hit){ui.party=ui.party||{};ui.party[g.id]=true;showEnd(ng,true);}};
+  if(big.length)showWow(big,party);else party();
 }
 // Spielende: Sieger feiern mit Konfetti, Verlierer bekommt Trost
-function showEnd(g){const old=document.getElementById('endp');if(old)old.remove();
+function showEnd(g,pre){const old=document.getElementById('endp');if(old)old.remove();
   const r=result(g),t=totals(g),pl=places(g),n=g.players.length;
   const ord=g.players.map((p,i)=>({p,t:t[i],pl:pl[i]})).sort((a,b)=>a.pl-b.pl||b.t-a.t);
   const o=document.createElement('div');o.id='endp';o.setAttribute('role','alertdialog');o.tabIndex=-1;
@@ -114,7 +120,7 @@ function showEnd(g){const old=document.getElementById('endp');if(old)old.remove(
   const win=el('div','endw');win.append(el('div','emo','🏆🎉'),el('b',null,r.win.join(' & ')+(r.win.length>1?' gewinnen!':' gewinnt!')),el('span',null,r.win.map(p=>t[g.players.indexOf(p)]).join(' / ')+' Punkte'));
   const mid=el('div','endm');ord.filter(x=>!r.win.includes(x.p)&&!r.lose.includes(x.p)).forEach(x=>mid.append(el('span',null,x.pl+'. '+x.p+' · '+x.t)));
   const los=el('div','endl');los.append(el('div','emo','😢💔😭'),el('b',null,r.lose.join(' & ')+(r.lose.length>1?' verlieren':' verliert')),el('span',null,r.lose.map(p=>t[g.players.indexOf(p)]).join(' / ')+' Punkte · nächstes Mal!'));
-  c.append(win);if(mid.childNodes.length)c.append(mid);if(n>1)c.append(los);c.append(el('small',null,'Tippen zum Schließen'));o.append(c);
+  c.append(win);if(mid.childNodes.length)c.append(mid);if(n>1)c.append(los);const tn=pre&&tieNeed(g);if(tn)c.append(el('p','endtie','Gleichstand '+(tn.kind==='win'?'an der Spitze':'am Ende')+': beim Beenden wird eine Karte gezogen.'));c.append(el('small',null,pre?'Tippen zum Schließen · danach „Spiel beenden“ drücken':'Tippen zum Schließen'));o.append(c);
   let raf=0;const close=()=>{cancelAnimationFrame(raf);o.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};const born=Date.now();
   o.addEventListener('click',()=>{if(Date.now()-born>600)close()});setTimeout(()=>document.addEventListener('keydown',esc),0);document.body.append(o);try{document.activeElement&&document.activeElement.blur()}catch(e){}
   if(navigator.vibrate)try{navigator.vibrate([60,40,60,40,180])}catch(e){}
@@ -129,21 +135,21 @@ function showEnd(g){const old=document.getElementById('endp');if(old)old.remove(
     if(alive)raf=requestAnimationFrame(step)};
   raf=requestAnimationFrame(step);}
 // Mehr als 225 Punkte in einer Runde: großer Hinweis, bis man draufdrückt
-function showWow(big){const old=document.getElementById('wow');if(old)old.remove();
+function showWow(big,after){const old=document.getElementById('wow');if(old)old.remove();
   const o=document.createElement('div');o.id='wow';o.setAttribute('role','alertdialog');o.tabIndex=-1;
   const t=document.createElement('div');t.className='wowc';
   const h=document.createElement('b');h.textContent='Wooooooooosssss? sooo viel???';
   const sm=document.createElement('span');sm.textContent=big.map(x=>x.nm+' +'+x.v).join(' · ');
   const tip=document.createElement('small');tip.textContent='Tippen zum Schließen';
   t.append(h,sm,tip);o.append(t);
-  const close=()=>{o.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};const born=Date.now();
+  const close=()=>{o.remove();document.removeEventListener('keydown',esc);if(after)after()};const esc=e=>{if(e.key==='Escape')close()};const born=Date.now();
   o.addEventListener('click',()=>{if(Date.now()-born>600)close()});setTimeout(()=>document.addEventListener('keydown',esc),0);document.body.append(o);try{document.activeElement&&document.activeElement.blur()}catch(e){}
   if(navigator.vibrate)try{navigator.vibrate([80,60,140])}catch(e){}}
 function tieNeed(g){const t=totals(g),mx=Math.max(...t),mn=Math.min(...t);if(mx===mn&&t.length>1&&!g.tbw)return {kind:'win',ps:g.players.slice()};
   const top=g.players.filter((_,i)=>t[i]===mx),bot=g.players.filter((_,i)=>t[i]===mn);
   if(top.length>1&&!g.tbw)return {kind:'win',ps:top};if(bot.length>1&&!g.tbl&&mx!==mn)return {kind:'lose',ps:bot};return null}
 function finish(g){const need=tieNeed(g);if(need){ui.draw={g:g.id,...need,cards:null};render();return;}
-  ui.done=g.id;ui.open='new';const fg={...g,status:'done',ended:Date.now()};persist(fg);showEnd(fg);}
+  ui.done=g.id;ui.open='new';const fg={...g,status:'done',ended:Date.now()};persist(fg);if(!(ui.party&&ui.party[g.id]))showEnd(fg);}
 // Karten ziehen bei Gleichstand: höchste Karte gewinnt, bei Verlierern verliert die niedrigste
 const RK=['2','3','4','5','6','7','8','9','10','B','D','K','A'],SU=['♥','♦','♠','♣'];
 function drawCards(){const d=ui.draw;let cards,ok=false;while(!ok){cards=d.ps.map(()=>({r:Math.floor(Math.random()*13),s:Math.floor(Math.random()*4)}));
