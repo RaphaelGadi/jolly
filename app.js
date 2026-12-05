@@ -101,6 +101,31 @@ function addRound(g){
   const kor=isK?[...g.kor,g.rounds.length]:g.kor;
   persist({...g,rounds:[...g.rounds,p],aces:[...g.aces,ac],jolly:[...g.jolly,jl],jm:[...g.jm,jmr],ts:[...g.ts,Date.now()],kor});
 }
+// Spielende: Sieger feiern mit Konfetti, Verlierer bekommt Trost
+function showEnd(g){const old=document.getElementById('endp');if(old)old.remove();
+  const r=result(g),t=totals(g),pl=places(g),n=g.players.length;
+  const ord=g.players.map((p,i)=>({p,t:t[i],pl:pl[i]})).sort((a,b)=>a.pl-b.pl||b.t-a.t);
+  const o=document.createElement('div');o.id='endp';o.setAttribute('role','alertdialog');o.tabIndex=-1;
+  const cv=document.createElement('canvas');o.append(cv);
+  const c=document.createElement('div');c.className='endc';
+  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+  const win=el('div','endw');win.append(el('div','emo','🏆🎉'),el('b',null,r.win.join(' & ')+(r.win.length>1?' gewinnen!':' gewinnt!')),el('span',null,r.win.map(p=>t[g.players.indexOf(p)]).join(' / ')+' Punkte'));
+  const mid=el('div','endm');ord.filter(x=>!r.win.includes(x.p)&&!r.lose.includes(x.p)).forEach(x=>mid.append(el('span',null,x.pl+'. '+x.p+' · '+x.t)));
+  const los=el('div','endl');los.append(el('div','emo','😢💔😭'),el('b',null,r.lose.join(' & ')+(r.lose.length>1?' verlieren':' verliert')),el('span',null,r.lose.map(p=>t[g.players.indexOf(p)]).join(' / ')+' Punkte · nächstes Mal!'));
+  c.append(win);if(mid.childNodes.length)c.append(mid);if(n>1)c.append(los);c.append(el('small',null,'Tippen zum Schließen'));o.append(c);
+  let raf=0;const close=()=>{cancelAnimationFrame(raf);o.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape'||e.key==='Enter')close()};
+  o.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.append(o);o.focus();
+  if(navigator.vibrate)try{navigator.vibrate([60,40,60,40,180])}catch(e){}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+  const col=['#1f8a5f','#3b7dd8','#e8a317','#d42433','#ffffff','#8e44ad'];
+  const P=Array.from({length:Math.min(220,Math.round(W/4))},()=>({x:Math.random()*W,y:-20-Math.random()*H*.8,w:6+Math.random()*6,h:8+Math.random()*8,vx:-1.2+Math.random()*2.4,vy:2+Math.random()*3,r:Math.random()*6,vr:-.2+Math.random()*.4,c:col[Math.random()*col.length|0]}));
+  const t0=performance.now();
+  const step=now=>{x.clearRect(0,0,W,H);const age=now-t0;let alive=0;
+    for(const q of P){q.x+=q.vx+Math.sin((now/400)+q.r)*.6;q.y+=q.vy;q.r+=q.vr;if(q.y>H+20){if(age<4500){q.y=-20;q.x=Math.random()*W}else continue}alive++;
+      x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.c;x.fillRect(-q.w/2,-q.h/2,q.w,q.h*Math.abs(Math.cos(q.r*1.7)));x.restore();}
+    if(alive)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);}
 // Mehr als 225 Punkte in einer Runde: großer Hinweis, bis man draufdrückt
 function showWow(big){const old=document.getElementById('wow');if(old)old.remove();
   const o=document.createElement('div');o.id='wow';o.setAttribute('role','alertdialog');o.tabIndex=-1;
@@ -116,7 +141,7 @@ function tieNeed(g){const t=totals(g),mx=Math.max(...t),mn=Math.min(...t);if(mx=
   const top=g.players.filter((_,i)=>t[i]===mx),bot=g.players.filter((_,i)=>t[i]===mn);
   if(top.length>1&&!g.tbw)return {kind:'win',ps:top};if(bot.length>1&&!g.tbl&&mx!==mn)return {kind:'lose',ps:bot};return null}
 function finish(g){const need=tieNeed(g);if(need){ui.draw={g:g.id,...need,cards:null};render();return;}
-  ui.done=g.id;ui.open='new';persist({...g,status:'done',ended:Date.now()});}
+  ui.done=g.id;ui.open='new';const fg={...g,status:'done',ended:Date.now()};persist(fg);showEnd(fg);}
 // Karten ziehen bei Gleichstand: höchste Karte gewinnt, bei Verlierern verliert die niedrigste
 const RK=['2','3','4','5','6','7','8','9','10','B','D','K','A'],SU=['♥','♦','♠','♣'];
 function drawCards(){const d=ui.draw;let cards,ok=false;while(!ok){cards=d.ps.map(()=>({r:Math.floor(Math.random()*13),s:Math.floor(Math.random()*4)}));

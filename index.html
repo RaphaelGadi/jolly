@@ -241,14 +241,27 @@ table.kt .form{gap:2px}table.kt .form i{width:8px;height:8px}
 @media(max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts .fact b,.facts b{font-size:16.5px}.facts span{font-size:12px}
 table.kt th,table.kt td{padding:5px 3px;font-size:13px}.kpi span{font-size:13px}}
 #wow{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}
-#wow .wowc{max-width:560px;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .55s cubic-bezier(.2,1.6,.4,1)}
-#wow b{display:block;font:400 clamp(30px,8vw,56px)/1.05 "Archivo Black",sans-serif;color:#1f8a5f;transform:rotate(-3deg);animation:wowwig 1.2s ease-in-out infinite}
+#wow .wowc{width:min(680px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .55s cubic-bezier(.2,1.6,.4,1)}
+#wow b{display:block;font:400 clamp(26px,6.5vw,46px)/1.08 "Archivo Black",sans-serif;overflow-wrap:anywhere;color:#1f8a5f;transform:rotate(-3deg);animation:wowwig 1.2s ease-in-out infinite}
 #wow span{display:block;margin-top:16px;font:700 clamp(20px,5vw,28px) Inter,sans-serif}
 #wow small{display:block;margin-top:12px;color:var(--mute);font-size:13px}
 @keyframes wowbg{from{opacity:0}}
 @keyframes wowpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes wowwig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){#wow,#wow .wowc,#wow b{animation:none}}
+#endp{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}
+#endp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#endp .endc{position:relative;width:min(520px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:24px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .6s cubic-bezier(.2,1.6,.4,1)}
+#endp .emo{font-size:clamp(40px,11vw,60px);line-height:1.1}
+#endp .endw b{display:block;font:400 clamp(28px,7vw,44px)/1.1 "Archivo Black",sans-serif;color:#1f8a5f;margin-top:6px;overflow-wrap:anywhere}
+#endp .endw span,#endp .endl span{display:block;color:var(--mute);font-size:15px;margin-top:4px}
+#endp .endm{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:16px 0 4px;font-size:15px;color:var(--mute)}
+#endp .endl{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+#endp .endl .emo{font-size:clamp(28px,8vw,40px);animation:endsad 2.4s ease-in-out infinite}
+#endp .endl b{display:block;font:700 clamp(19px,5vw,24px) Inter,sans-serif;color:var(--red);margin-top:4px}
+#endp small{display:block;margin-top:14px;color:var(--mute);font-size:13px}
+@keyframes endsad{0%,100%{transform:translateY(0)}50%{transform:translateY(4px) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){#endp,#endp .endc,#endp .endl .emo{animation:none}}
 </style>
 </head>
 <body>
