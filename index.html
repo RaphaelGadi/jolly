@@ -27,6 +27,8 @@ table.rt td small.n1{color:var(--red)}
 table.rt td small.n2{color:#c4111f;font-weight:800}
 table.rt td small.p1{color:#3f9f55;font-weight:600}
 table.rt td small.p2{color:#17803d;font-weight:800}
+.ent label{min-width:0;overflow:hidden}
+form.roundf .row button{min-height:0;padding:8px 12px;font-size:15px}
 #login{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:var(--felt)}
 #login.on{display:flex}
 #login form{max-width:360px;width:100%;background:var(--card);color:var(--ink);border-radius:16px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.12)}
@@ -81,7 +83,7 @@ input{font:16px Inter,sans-serif;border:1px solid var(--line);background:var(--c
 .pl .n{display:flex;align-items:center;gap:8px}
 img.seat{object-fit:contain;flex:none;vertical-align:middle}
 .duo{display:grid;gap:14px;margin-bottom:14px}.duo>.card{margin:0}
-@media(min-width:760px){.duo{grid-template-columns:360px minmax(0,1fr);align-items:start}.duo>.card:first-child{position:sticky;top:10px}}
+@media(min-width:760px){.duo{grid-template-columns:320px minmax(0,1fr);align-items:start}.duo>.card:first-child{position:sticky;top:10px}}
 .kon{background:#fff4d6!important;border-color:#f0a500!important}
 .ov{position:fixed;inset:0;background:rgba(10,30,20,.55);display:grid;place-items:center;z-index:50;padding:16px}
 .ovc{background:var(--card);border-radius:20px;padding:24px;max-width:640px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
@@ -123,7 +125,7 @@ th img.seat{display:block;margin:0 0 4px auto}
 .res .w b{color:var(--p1)}.res .l b{color:var(--red)}
 .goal{background:#fff4d6;color:#5a4100;border-radius:12px;padding:12px 14px;margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .goal span{flex:1 1 200px}
-.ent{display:grid;grid-template-columns:96px 96px 56px 56px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ent{display:grid;grid-template-columns:60px minmax(80px,1fr) 52px 52px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .ent.hd{border:0;padding:0;font-size:14px;font-weight:700;color:var(--mute)}.ent.hd span{text-align:center}
 .ent input{text-align:right;font-variant-numeric:tabular-nums;padding:8px;min-height:40px}
 .ent label{font-weight:700;font-size:20px;display:flex;align-items:center;gap:6px;line-height:1.1}.ent .pm{display:none}.ent input{font-size:20px}.gibt{display:block;font:600 11px Inter,sans-serif;font-style:normal;color:#fff;background:var(--p1);border-radius:6px;padding:1px 5px;width:max-content;margin-top:2px}
@@ -203,7 +205,7 @@ td.w{color:var(--p1);font-weight:700}td.l{color:var(--red);font-weight:700}
 .mob{display:none}
 @media(max-width:699px){.desk{display:none}.mob{display:block}.gt .sv{display:block;font-size:17px;font-weight:700}.gt td.rc b{display:block;font-size:12px;font-weight:500;order:2}.gt td.rc{display:table-cell;font-size:12px}.gt td.rc{height:auto}}
 @media(prefers-reduced-motion:reduce){.pl .bar i{transition:none}}
-@media(max-width:600px){nav a{padding:9px 4px;font-size:13.5px}table.rt tfoot tr.prog td{font-size:11px;padding-inline:1px}table.rt th,table.rt td{padding:7px 3px}table.rt th:first-child,table.rt td:first-child{width:30px}table.rt td small{font-size:11px}.ent{grid-template-columns:minmax(0,1fr) 76px 40px 46px 46px;gap:4px}.ent .pm{display:block}.ent span.pm{display:inline}.ent label{font-size:17px}.ent input{font-size:17px}.ent label img{display:none}header nav{margin-left:0;width:100%}nav a{flex:1;justify-content:center}table{font-size:13px}.fig{height:220px}}
+@media(max-width:600px){nav a{padding:9px 4px;font-size:13.5px}table.rt tfoot tr.prog td{font-size:11px;padding-inline:1px}table.rt th,table.rt td{padding:7px 3px}table.rt th:first-child,table.rt td:first-child{width:30px}table.rt td small{font-size:11px}.ent{grid-template-columns:52px minmax(70px,1fr) 40px 44px 44px;gap:4px}.ent .pm{display:block}.ent span.pm{display:inline}.ent label{font-size:17px}.ent input{font-size:17px}.ent label img{display:none}header nav{margin-left:0;width:100%}nav a{flex:1;justify-content:center}table{font-size:13px}.fig{height:220px}}
 </style>
 </head>
 <body>
