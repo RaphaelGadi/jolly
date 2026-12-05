@@ -92,6 +92,7 @@ function addRound(g){
   const bad=g.players.filter((_,i)=>p[i]%5!==0);
   if(!isK&&bad.length){ui.err='Punkte gehen nur in 5er-Schritten. Bitte prüfen: '+bad.join(', ')+'.';render();return;}
   ui.err='';
+  if(!isK){const big=g.players.map((nm,i)=>({nm,v:p[i]})).filter(x=>x.v>225);if(big.length)showWow(big);}
   const ac=isK?null:g.players.map((_,i)=>a[i]||0),jl=isK?null:g.players.map((_,i)=>jo[i]||0),jmr=isK?null:g.players.map((_,i)=>jn[i]||0);
   ui.draft[g.id]={};ui.neg[g.id]={};ui.ace[g.id]={};ui.jol[g.id]={};ui.jmn[g.id]={};ui.kor[g.id]=false;
   const ed=ui.edit&&ui.edit.g===g.id?ui.edit.k:-1;ui.edit=null;
@@ -100,6 +101,17 @@ function addRound(g){
   const kor=isK?[...g.kor,g.rounds.length]:g.kor;
   persist({...g,rounds:[...g.rounds,p],aces:[...g.aces,ac],jolly:[...g.jolly,jl],jm:[...g.jm,jmr],ts:[...g.ts,Date.now()],kor});
 }
+// Mehr als 225 Punkte in einer Runde: großer Hinweis, bis man draufdrückt
+function showWow(big){const old=document.getElementById('wow');if(old)old.remove();
+  const o=document.createElement('div');o.id='wow';o.setAttribute('role','alertdialog');o.tabIndex=-1;
+  const t=document.createElement('div');t.className='wowc';
+  const h=document.createElement('b');h.textContent='Wooooooooosssss? sooo viel???';
+  const sm=document.createElement('span');sm.textContent=big.map(x=>x.nm+' +'+x.v).join(' · ');
+  const tip=document.createElement('small');tip.textContent='Tippen zum Schließen';
+  t.append(h,sm,tip);o.append(t);
+  const close=()=>{o.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape'||e.key==='Enter')close()};
+  o.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.append(o);o.focus();
+  if(navigator.vibrate)try{navigator.vibrate([80,60,140])}catch(e){}}
 function tieNeed(g){const t=totals(g),mx=Math.max(...t),mn=Math.min(...t);if(mx===mn&&t.length>1&&!g.tbw)return {kind:'win',ps:g.players.slice()};
   const top=g.players.filter((_,i)=>t[i]===mx),bot=g.players.filter((_,i)=>t[i]===mn);
   if(top.length>1&&!g.tbw)return {kind:'win',ps:top};if(bot.length>1&&!g.tbl&&mx!==mn)return {kind:'lose',ps:bot};return null}
