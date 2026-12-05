@@ -9,7 +9,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='14';
+const APPVER='15';
 (()=>{const st=document.createElement('style');st.textContent="#wow{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#wow .wowc{width:min(680px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .55s cubic-bezier(.2,1.6,.4,1)}\n#wow b{display:block;font:400 clamp(26px,6.5vw,46px)/1.08 \"Archivo Black\",sans-serif;overflow-wrap:anywhere;color:#1f8a5f;transform:rotate(-3deg);animation:wowwig 1.2s ease-in-out infinite}\n#wow span{display:block;margin-top:16px;font:700 clamp(20px,5vw,28px) Inter,sans-serif}\n#wow small{display:block;margin-top:12px;color:var(--mute);font-size:13px}\n@keyframes wowbg{from{opacity:0}}\n@keyframes wowpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}\n@keyframes wowwig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}\n@media(prefers-reduced-motion:reduce){#wow,#wow .wowc,#wow b{animation:none}}\n#endp{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#endp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#endp .endc{position:relative;width:min(520px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:24px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .6s cubic-bezier(.2,1.6,.4,1)}\n#endp .emo{font-size:clamp(40px,11vw,60px);line-height:1.1}\n#endp .endw b{display:block;font:400 clamp(28px,7vw,44px)/1.1 \"Archivo Black\",sans-serif;color:#1f8a5f;margin-top:6px;overflow-wrap:anywhere}\n#endp .endw span,#endp .endl span{display:block;color:var(--mute);font-size:15px;margin-top:4px}\n#endp .endm{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:16px 0 4px;font-size:15px;color:var(--mute)}\n#endp .endl{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}\n#endp .endl .emo{font-size:clamp(28px,8vw,40px);animation:endsad 2.4s ease-in-out infinite}\n#endp .endl b{display:block;font:700 clamp(19px,5vw,24px) Inter,sans-serif;color:var(--red);margin-top:4px}\n#endp small{display:block;margin-top:14px;color:var(--mute);font-size:13px}\n@keyframes endsad{0%,100%{transform:translateY(0)}50%{transform:translateY(4px) rotate(-4deg)}}\n@media(prefers-reduced-motion:reduce){#endp,#endp .endc,#endp .endl .emo{animation:none}}\n";document.head.append(st)})();
 let db=null,games=[],local=false,loaded=false,blocks=[],rev=0;
 const API=String(window.JOLLY_API||'');const KEY='jolly-key';
@@ -115,8 +115,8 @@ function showEnd(g){const old=document.getElementById('endp');if(old)old.remove(
   const mid=el('div','endm');ord.filter(x=>!r.win.includes(x.p)&&!r.lose.includes(x.p)).forEach(x=>mid.append(el('span',null,x.pl+'. '+x.p+' · '+x.t)));
   const los=el('div','endl');los.append(el('div','emo','😢💔😭'),el('b',null,r.lose.join(' & ')+(r.lose.length>1?' verlieren':' verliert')),el('span',null,r.lose.map(p=>t[g.players.indexOf(p)]).join(' / ')+' Punkte · nächstes Mal!'));
   c.append(win);if(mid.childNodes.length)c.append(mid);if(n>1)c.append(los);c.append(el('small',null,'Tippen zum Schließen'));o.append(c);
-  let raf=0;const close=()=>{cancelAnimationFrame(raf);o.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape'||e.key==='Enter')close()};
-  o.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.append(o);o.focus();
+  let raf=0;const close=()=>{cancelAnimationFrame(raf);o.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};const born=Date.now();
+  o.addEventListener('click',()=>{if(Date.now()-born>600)close()});setTimeout(()=>document.addEventListener('keydown',esc),0);document.body.append(o);try{document.activeElement&&document.activeElement.blur()}catch(e){}
   if(navigator.vibrate)try{navigator.vibrate([60,40,60,40,180])}catch(e){}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
@@ -136,8 +136,8 @@ function showWow(big){const old=document.getElementById('wow');if(old)old.remove
   const sm=document.createElement('span');sm.textContent=big.map(x=>x.nm+' +'+x.v).join(' · ');
   const tip=document.createElement('small');tip.textContent='Tippen zum Schließen';
   t.append(h,sm,tip);o.append(t);
-  const close=()=>{o.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape'||e.key==='Enter')close()};
-  o.addEventListener('click',close);document.addEventListener('keydown',esc);document.body.append(o);o.focus();
+  const close=()=>{o.remove();document.removeEventListener('keydown',esc)};const esc=e=>{if(e.key==='Escape')close()};const born=Date.now();
+  o.addEventListener('click',()=>{if(Date.now()-born>600)close()});setTimeout(()=>document.addEventListener('keydown',esc),0);document.body.append(o);try{document.activeElement&&document.activeElement.blur()}catch(e){}
   if(navigator.vibrate)try{navigator.vibrate([80,60,140])}catch(e){}}
 function tieNeed(g){const t=totals(g),mx=Math.max(...t),mn=Math.min(...t);if(mx===mn&&t.length>1&&!g.tbw)return {kind:'win',ps:g.players.slice()};
   const top=g.players.filter((_,i)=>t[i]===mx),bot=g.players.filter((_,i)=>t[i]===mn);
