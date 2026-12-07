@@ -9,7 +9,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='23';
+const APPVER='24';
 (()=>{const st=document.createElement('style');st.textContent="#wow{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#wow .wowc{width:min(680px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .55s cubic-bezier(.2,1.6,.4,1)}\n#wow b{display:block;font:400 clamp(26px,6.5vw,46px)/1.08 \"Archivo Black\",sans-serif;overflow-wrap:anywhere;color:#1f8a5f;transform:rotate(-3deg);animation:wowwig 1.2s ease-in-out infinite}\n#wow span{display:block;margin-top:16px;font:700 clamp(20px,5vw,28px) Inter,sans-serif}\n#wow small{display:block;margin-top:12px;color:var(--mute);font-size:13px}\n@keyframes wowbg{from{opacity:0}}\n@keyframes wowpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}\n@keyframes wowwig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}\n@media(prefers-reduced-motion:reduce){#wow,#wow .wowc,#wow b{animation:none}}\n#endp{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#endp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#endp .endc{position:relative;width:min(520px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:24px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .6s cubic-bezier(.2,1.6,.4,1)}\n#endp .emo{font-size:clamp(40px,11vw,60px);line-height:1.1}\n#endp .endw b{display:block;font:400 clamp(28px,7vw,44px)/1.1 \"Archivo Black\",sans-serif;color:#1f8a5f;margin-top:6px;overflow-wrap:anywhere}\n#endp .endw span,#endp .endl span{display:block;color:var(--mute);font-size:15px;margin-top:4px}\n#endp .endm{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:16px 0 4px;font-size:15px;color:var(--mute)}\n#endp .endl{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}\n#endp .endl .emo{font-size:clamp(28px,8vw,40px);animation:endsad 2.4s ease-in-out infinite}\n#endp .endl b{display:block;font:700 clamp(19px,5vw,24px) Inter,sans-serif;color:var(--red);margin-top:4px}\n#endp small{display:block;margin-top:14px;color:var(--mute);font-size:13px}\n#endp .endtie{margin:12px 0 0;font-weight:600;color:#7a5a00;background:#fff4d6;border-radius:10px;padding:8px}\n@keyframes endsad{0%,100%{transform:translateY(0)}50%{transform:translateY(4px) rotate(-4deg)}}\n@media(prefers-reduced-motion:reduce){#endp,#endp .endc,#endp .endl .emo{animation:none}}\n"+"#endp .endc{width:min(540px,100%);padding:22px 18px 16px;overflow:hidden}\n#endp .endw{position:relative;margin:-22px -18px 0;padding:18px 16px 16px;background:radial-gradient(120% 90% at 50% 0%,#fff6d1 0%,#ffe08a 55%,#f5c242 100%);color:#3d2c00}\n#endp .crown{font-size:clamp(46px,13vw,68px);line-height:1;animation:endbounce 1.1s cubic-bezier(.3,1.6,.5,1) infinite alternate}\n#endp .wname{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}\n#endp .wname b{font:400 clamp(34px,9vw,54px)/1 \"Archivo Black\",sans-serif;color:#1d5f3c;text-shadow:0 2px 0 #fff8dc;animation:endglow 1.6s ease-in-out infinite}\n#endp .wpts{font:700 15px Inter,sans-serif;color:#6b5000}\n#endp .wlab{font:800 13px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a6400;margin-top:6px}\n#endp .quote{margin:8px auto 0;max-width:30ch;font:italic 700 clamp(17px,4.6vw,21px)/1.3 Inter,sans-serif}\n#endp .endw .quote{color:#3d2c00}\n#endp .endm{margin:14px 0 2px}\n#endp .endl{position:relative;margin:14px -18px 0;padding:56px 16px 16px;border-top:0;background:linear-gradient(#e9eef2,#d7dfe6);color:#2f3a44;overflow:hidden}\n#endp .cloud{position:absolute;left:50%;top:4px;width:120px;height:60px;transform:translateX(-50%)}\n#endp .cloud .cl{display:block;font-size:40px;line-height:1;text-align:center;filter:grayscale(.6)}\n#endp .drop{position:absolute;top:30px;width:2px;height:10px;border-radius:2px;background:#5b88b5;opacity:.8;animation:endrain .9s linear infinite}\n#endp .lname{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}\n#endp .lname b{font:800 clamp(22px,6vw,30px) Inter,sans-serif;color:#b3121f;animation:endsad 2.4s ease-in-out infinite;display:inline-block}\n#endp .lname span{font-size:14px;color:#55626e}\n#endp .endl .quote{color:#2f3a44}\n@keyframes endbounce{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-8px) rotate(6deg) scale(1.08)}}\n@keyframes endglow{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}\n@keyframes endrain{from{transform:translateY(0);opacity:.85}to{transform:translateY(34px);opacity:0}}\n@media(prefers-reduced-motion:reduce){#endp .crown,#endp .wname b,#endp .drop,#endp .lname b{animation:none}}\n"+"#endp .endc{animation:endslam .75s cubic-bezier(.2,1.45,.35,1) both}\n#endp .flash{position:fixed;inset:0;background:#fff;pointer-events:none;animation:endflash .7s ease-out forwards}\n#endp .endw::after{content:\"\";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 48%,transparent 66%);background-size:250% 100%;animation:endshine 2.4s ease-in-out .8s infinite;pointer-events:none}\n#endp .wname b{animation:none}\n#endp .wname b .lt{display:inline-block;animation:ltpop .6s cubic-bezier(.2,1.8,.4,1) both,ltwave 1.6s ease-in-out 1.4s infinite}\n#endp .endl{animation:endshake .7s ease-in-out 1.6s both}\n#endp .tears{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n#endp .tears span{position:absolute;top:-30px;font-size:22px;opacity:0;animation:tearfall 2.6s ease-in infinite}\n#endp .endl>*:not(.tears){position:relative;z-index:1}\n@keyframes endslam{0%{transform:scale(2.3) rotate(-10deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}\n@keyframes endflash{from{opacity:.85}to{opacity:0;visibility:hidden}}\n@keyframes endshine{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}\n@keyframes ltpop{0%{transform:translateY(-70px) scale(.2) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}\n@keyframes ltwave{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px) rotate(-4deg)}50%{transform:translateY(0)}}\n@keyframes endshake{0%,100%{transform:none}15%{transform:translateX(-10px) rotate(-1.5deg)}30%{transform:translateX(9px) rotate(1.5deg)}45%{transform:translateX(-7px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}\n@keyframes tearfall{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.9}100%{transform:translateY(170px) rotate(25deg);opacity:0}}\n@media(prefers-reduced-motion:reduce){#endp .endc,#endp .flash,#endp .endw::after,#endp .wname b .lt,#endp .endl,#endp .tears span{animation:none}#endp .flash{display:none}#endp .tears{display:none}}\n"+"#endp .wname b .lt{font:inherit;color:inherit;margin:0;display:inline-block}\n";document.head.append(st)})();
 let db=null,games=[],local=false,loaded=false,blocks=[],rev=0;
 const API=String(window.JOLLY_API||'');const KEY='jolly-key';
@@ -126,6 +126,9 @@ const LOSEQ={GE:['Spinnt scho wieda','Na, so a scheiß Kortn','Weui de Elfi so a
   TH:['Radikal vorm Tial verreckt','Es Hian in Bodn vergessn','Sauft an Schluck und gspiart si nimma'],
   RA:['Endlich verliert der amoi','Jetzt haum man dawischt','Nix zaumdenka kenna']};
 // Spruch zufällig, aber nicht zweimal hintereinander derselbe
+// Sprüche aus der Google-Tabelle (Blatt „Sprüche“) haben Vorrang vor den eingebauten
+let QW=null,QL=null;
+function setQuotes(q){if(!Array.isArray(q)||!q.length){QW=QL=null;return}QW={};QL={};for(const x of q){if(!x||typeof x.p!=='string'||typeof x.t!=='string')continue;const m=x.k==='win'?QW:x.k==='lose'?QL:null;if(m)(m[x.p]||(m[x.p]=[])).push(x.t.slice(0,140));}}
 function pickQ(map,p,kind){const a=map[p];if(!a||!a.length)return null;const key='jolly-q-'+kind+'-'+p;let last=-1;try{last=+localStorage.getItem(key)}catch(e){}
   let i=Math.floor(Math.random()*a.length);if(a.length>1&&i===last)i=(i+1+Math.floor(Math.random()*(a.length-1)))%a.length;try{localStorage.setItem(key,i)}catch(e){}return a[i]}
 function showEnd(g,pre){const old=document.getElementById('endp');if(old)old.remove();
@@ -138,14 +141,14 @@ function showEnd(g,pre){const old=document.getElementById('endp');if(old)old.rem
   const qs={};const q=(map,p,kind)=>{const t=qs[kind+p]||(qs[kind+p]=pickQ(map,p,kind));return t?el('p','quote','„'+t+'“'):null};
   // Sieger
   const win=el('div','endw');win.append(el('div','crown','🏆'));
-  r.win.forEach(p=>{const b=el('div','wname');const nb=el('b');[...p].forEach((ch,k)=>{const sp=el('span','lt',ch);sp.style.animationDelay=(0.35+k*0.09)+'s';nb.append(sp)});b.append(nb,el('span','wpts',pts(p)+' Punkte'));win.append(b);const qq=q(WINQ,p,'w');if(qq)win.append(qq);});
+  r.win.forEach(p=>{const b=el('div','wname');const nb=el('b');[...p].forEach((ch,k)=>{const sp=el('span','lt',ch);sp.style.animationDelay=(0.35+k*0.09)+'s';nb.append(sp)});b.append(nb,el('span','wpts',pts(p)+' Punkte'));win.append(b);const qq=q(QW&&QW[p]?QW:WINQ,p,'w');if(qq)win.append(qq);});
   win.append(el('div','wlab',r.win.length>1?'gewinnen!':'gewinnt!'));
   // Mitte
   const mid=el('div','endm');ord.filter(x=>!r.win.includes(x.p)&&!r.lose.includes(x.p)).forEach(x=>mid.append(el('span',null,x.pl+'. '+x.p+' · '+x.t)));
   // Verlierer mit Regenwolke
   const los=el('div','endl');const cloud=el('div','cloud');cloud.append(el('span','cl','☁️'));for(let k=0;k<9;k++){const d=el('i','drop');d.style.left=(12+k*9)+'%';d.style.animationDelay=(k*0.17%1).toFixed(2)+'s';cloud.append(d);}
   los.append(cloud);const tears=el('div','tears');['😭','💔','🥀','😭','💧','💔'].forEach((e2,k)=>{const sp=el('span',null,e2);sp.style.left=(8+k*16)+'%';sp.style.animationDelay=(1.2+k*0.35)+'s';tears.append(sp)});los.append(tears);
-  r.lose.forEach(p=>{const b=el('div','lname');b.append(el('b',null,'😢 '+p),el('span',null,pts(p)+' Punkte'));los.append(b);const qq=q(LOSEQ,p,'l');if(qq)los.append(qq);});
+  r.lose.forEach(p=>{const b=el('div','lname');b.append(el('b',null,'😢 '+p),el('span',null,pts(p)+' Punkte'));los.append(b);const qq=q(QL&&QL[p]?QL:LOSEQ,p,'l');if(qq)los.append(qq);});
   c.append(win);if(mid.childNodes.length)c.append(mid);if(n>1)c.append(los);
   const tn=pre&&tieNeed(g);if(tn)c.append(el('p','endtie','Gleichstand '+(tn.kind==='win'?'an der Spitze':'am Ende')+': beim Beenden wird eine Karte gezogen.'));
   c.append(el('small',null,pre?'Tippen zum Schließen · danach „Spiel beenden“ drücken':'Tippen zum Schließen'));o.append(c);
@@ -430,6 +433,11 @@ function funFacts(list){
   {const B=blownStats(list);
     if(B.lead&&B.lead.v>0)F.push({l:'Größter verspielter Vorsprung',v:'+'+B.lead.v+' Pkt.',d:B.lead.p+(B.lead.lost?' wurde Letzter':' gewann nicht')+' · '+D(B.lead.g),g:B.lead.g});
     if(B.near&&B.near.v>=800)F.push({l:'So knapp und doch verloren',v:B.near.v+' Pkt.',d:B.near.p+' wurde Letzter · '+D(B.near.g),g:B.near.g});}
+  {const cnt=f=>{const o={};for(const g of list)f(g,o);const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);return e[0]&&e[0][1]>0?{p:e.filter(x=>x[1]===e[0][1]).map(x=>x[0]).join(' & '),v:e[0][1]}:null};
+    const zk=cnt((g,o)=>g.zu.forEach(v=>{if(v>=0)o[g.players[v]]=(o[g.players[v]]||0)+1}));if(zk)F.push({l:'Zudreh-König',v:zk.v+'×',d:zk.p});
+    const hk=cnt((g,o)=>g.hg.forEach(v=>{if(v>=0)o[g.players[v]]=(o[g.players[v]]||0)+1}));if(hk)F.push({l:'Meiste Handglatten',v:hk.v+'×',d:hk.p});
+    const jk=cnt((g,o)=>g.rounds.forEach((_,k)=>g.players.forEach((p,i)=>{const v=jPlus(g,k,i);if(v)o[p]=(o[p]||0)+v})));if(jk)F.push({l:'Jolly-Sammler',v:jk.v+'×',d:jk.p});
+    const dk=cnt((g,o)=>g.rounds.forEach((rd,k)=>{if(g.kor.includes(k)||isSam(g,k))return;rd.forEach((v,i)=>{if(v<=-100)o[g.players[i]]=(o[g.players[i]]||0)+1})}));if(dk)F.push({l:'Dawischt-König',v:dk.v+'×',d:dk.p+' · Runden ab −100'});}
   return F;
 }
 function factsHtml(FF){return FF.length?`<div class="facts">${FF.map(f=>{const inner=`<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${esc(f.d)}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go" aria-hidden="true">›</span></button>`:`<div>${inner}</div>`}).join('')}</div>`:''}
@@ -452,25 +460,29 @@ function renderPlayer(){
   const names=stats(list).map(x=>x.n);if(!names.includes(ui.player))ui.player=names[0];
   const P=ui.player,mine=list.filter(g=>g.players.includes(P)),S=addBlock(stats(mine),ui.year,P).find(x=>x.n===P);
   if(!S)return yc+'<section class="card"><p class="mute">Keine Spiele in diesem Zeitraum.</p></section>';
-  let hi={v:-1e9},lo={v:1e9},rn=0,rp=0;const seat=[0,1,2,3].map(()=>({g:0,w:0}));
-  for(const g of mine){const i=g.players.indexOf(P);if(i<4){seat[i].g++;if(result(g).win.includes(P))seat[i].w++;}
-    g.rounds.forEach((rd,k)=>{if(g.kor.includes(k)||isSam(g,k))return;const v=rd[i];rn++;rp+=v;if(v>hi.v)hi={v,g,k,i};if(v<lo.v)lo={v,g,k,i};});}
-  const best=seat.map((x,k)=>({...x,k})).filter(x=>x.g>=3).sort((a,b)=>b.w/b.g-a.w/a.g)[0];
-  const FF=[{l:'Beste Runde',v:'+'+hi.v,d:'am '+dd(hi.g),g:hi.g,k:hi.k,i:hi.i},{l:'Schlimmste Runde',v:'−'+Math.abs(lo.v),d:'am '+dd(lo.g),g:lo.g,k:lo.k,i:lo.i},
-    {l:'Längste Siegesserie',v:streak(list,P,g=>result(g).win)+' Spiele',d:'hintereinander gewonnen'},{l:'Längste Pechsträhne',v:streak(list,P,g=>result(g).lose)+' Spiele',d:'hintereinander verloren'},
-    {l:'Ø Punkte pro Runde',v:(rp/Math.max(1,rn)).toFixed(1).replace('.',','),d:rn+' Runden gespielt'}];
-  if(S.jr){FF.push({l:'Jolly gehoben',v:S.js+'×',d:(S.js/S.jr).toFixed(2).replace('.',',')+' pro Runde'});FF.push({l:'Jolly im Minus',v:S.jm+'×',d:'Jolly am Rundenende in der Hand'});}
-  if(S.ar)FF.push({l:'Asse',v:S.as+'×',d:(S.as/S.ar).toFixed(2).replace('.',',')+' pro Runde'});
-  const mk=[...new Set(mine.filter(g=>!g.nodate).map(g=>g.date.slice(0,7)))].sort(),mlab=k=>MON[+k.slice(5)-1].slice(0,3)+' '+k.slice(2,4);
-  const mrows=mk.map(k=>({k,s:stats(mine.filter(g=>(!g.nodate&&g.date.startsWith(k)))).find(x=>x.n===P)})),maxM=Math.max(1,...mrows.map(r=>r.s?r.s.g:0));
+  const PCX=['#1f8a5f','#3b7dd8','#e8a317','#d1242f'],pct=(a,b)=>b?Math.round(a/b*100):0;
+  let hi={v:-1e9},lo={v:1e9},rn=0,rp=0,dw=0;const seat=[0,1,2,3].map(()=>({g:0,c:[0,0,0,0]}));
+  for(const g of mine){const i=g.players.indexOf(P),pl=places(g)[i],n=g.players.length;if(i<4){seat[i].g++;const r=result(g);seat[i].c[r.win.includes(P)?0:r.lose.includes(P)?3:Math.min(2,pl-1)]++;}
+    g.rounds.forEach((rd,k)=>{if(g.kor.includes(k)||isSam(g,k))return;const v=rd[i];rn++;rp+=v;if(v<=-100)dw++;if(v>hi.v)hi={v,g,k,i};if(v<lo.v)lo={v,g,k,i};});}
+  const best=seat.map((x,k)=>({...x,k})).filter(x=>x.g>=3).sort((a,b)=>b.c[0]/b.g-a.c[0]/a.g)[0];
+  const FF=[{l:'Beste Runde',v:'+'+hi.v,d:dd(hi.g),g:hi.g,k:hi.k,i:hi.i},{l:'Schlimmste Runde',v:'−'+Math.abs(lo.v),d:dd(lo.g),g:lo.g,k:lo.k,i:lo.i},
+    {l:'Längste Siegesserie',v:streak(list,P,g=>result(g).win)+' Siege',d:'hintereinander'},{l:'Längste Pechsträhne',v:streak(list,P,g=>result(g).lose)+' Niederlagen',d:'hintereinander'},
+    {l:'Ø pro Runde',v:(rp/Math.max(1,rn)).toFixed(1).replace('.',','),d:rn+' Runden'},{l:'Dawischt',v:dw+'×',d:'Runden ab −100'}];
+  const tiles=[['Asse',S.as,S.ar],['Jolly gehoben',S.js,S.jr],['Jolly im Minus',S.jm,S.jr],['Zugedreht',S.zc||0,1],['Handglatte',S.hc||0,1]].filter(x=>x[2]&&(x[1]||x[0]==='Zugedreht'||x[0]==='Handglatte'));
+  const showT=tiles.some(x=>x[1]);
+  const mk=[...new Set(mine.filter(g=>!g.nodate).map(g=>g.date.slice(0,7)))].sort();
+  const mrows=mk.map(k=>({k,s:stats(mine.filter(g=>(!g.nodate&&g.date.startsWith(k)))).find(x=>x.n===P)}));
+  const pcol=c=>fig('bar',{stack:true,labels:true,keep:true,cats:['Sieg','2.','3.','Letzter'],series:[0,1,2,3].map(k=>({n:['Gewonnen','Platz 2','Platz 3','Verloren'][k],c:PCX[k],v:[0,1,2,3].map(q=>q===k?c[q]:0)})),tipT:i=>['Gewonnen','Platz 2','Platz 3','Verloren'][i]});
+  const mcol=c=>{const mx=Math.max(1,...c);return `<svg class="mcol" viewBox="0 0 64 34" aria-hidden="true">${c.map((v,k)=>{const h=Math.max(v?2:0,v/mx*30);return `<rect x="${k*16+2}" y="${32-h}" width="12" height="${h}" rx="2.5" fill="${PCX[k]}"/>`}).join('')}<line x1="0" x2="64" y1="32.5" y2="32.5" stroke="currentColor" stroke-opacity=".25"/></svg>`};
   return `<div class="chips">${names.map(n=>`<button class="chip${n===P?' on':''}" data-player="${esc(n)}">${esc(n)}</button>`).join('')}</div>${yc}
-  <section class="card"><h2 style="font:400 clamp(34px,5vw,52px)/1 'Archivo Black',sans-serif;margin-bottom:14px">${esc(P)}</h2>
-  <div class="kpis" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"><div class="kpi"><b>${S.g}</b><span class="mute">Spiele</span></div><div class="kpi"><b style="color:var(--p1)">${S.c[0]}</b><span class="mute">Siege (${Math.round(S.c[0]/S.g*100)} %)</span></div><div class="kpi"><b style="color:var(--red)">${S.c[3]}</b><span class="mute">Niederlagen (${Math.round(S.c[3]/S.g*100)} %)</span></div><div class="kpi"><b>${avgPts(S)}</b><span class="mute">Ø Endstand</span></div></div>
-  ${S.bg?`<p class="mute" style="margin:6px 0 0">Inklusive ${S.bg} Spiele aus dem Block (nur Platzierungen).</p>`:''}<h3>Form, letzte 10 Spiele</h3>${formHtml(P,10,true)}
-  <div style="margin-top:14px">${LEGH}<div class="sb"><b>Gesamt</b>${sbar(S.c,S.g)}<span>${S.g}</span></div></div></section>
-  <section class="card"><h2>Sitzplätze</h2><p class="sub">${best?`Lieblingsplatz ist Platz ${best.k+1} mit ${best.w} Siegen in ${best.g} Spielen.`:'Noch zu wenige Spiele pro Platz.'}</p><div class="seatstat">${seat.map((x,k)=>`<div${best&&best.k===k?' style="box-shadow:inset 0 0 0 2px var(--p1)"':''}>${seatImg(k,48)}<span class="mute">Platz ${k+1}</span><b>${x.w} Siege</b><span class="mute">in ${x.g} Spielen</span></div>`).join('')}</div></section>
+  <section class="card"><h2 class="pname" style="color:${colorOf(P)}">${esc(P)}</h2>
+  <div class="kpis kpis4"><div class="kpi"><b>${S.g}</b><span class="mute">Spiele</span></div><div class="kpi"><b style="color:var(--p1)">${pct(S.c[0],S.g)} %</b><span class="mute">Siege</span></div><div class="kpi"><b style="color:var(--red)">${pct(S.c[3],S.g)} %</b><span class="mute">Niederlagen</span></div><div class="kpi"><b>${avgPts(S)}</b><span class="mute">Ø Endstand</span></div></div>
+  <div class="ch" style="margin-top:14px"><h3 style="margin:0">Form</h3>${formHtml(P,10,true)}</div></section>
+  <section class="card"><h2>Platzierungen</h2>${pcol(S.c)}${S.bg?`<p class="foot">inkl. ${S.bg} Spiele aus dem Block</p>`:''}</section>
+  ${showT?`<section class="card"><h2>Asse, Jolly & Co.</h2><div class="tiles">${tiles.map(([l,v,r])=>`<div><b>${v}</b><span>${l}</span>${r>1?`<small>${(v/r).toFixed(2).replace('.',',')} pro Runde</small>`:''}</div>`).join('')}</div></section>`:''}
+  <section class="card"><h2>Sitzplätze</h2><div class="seatstat">${seat.map((x,k)=>`<div${best&&best.k===k?' class="fav"':''}>${seatImg(k,52)}<b>${pct(x.c[0],x.g)} %</b><span class="mute">${x.g} Spiele</span>${mcol(x.c)}${best&&best.k===k?'<em class="favt">Lieblingsplatz</em>':''}</div>`).join('')}</div></section>
   <section class="card"><h2>Rekorde</h2>${factsHtml(FF)}</section>
-  <section class="card"><h2>Monatsbilanz</h2>${LEGH}${mrows.map(r=>`<div class="sb"><span>${mlab(r.k)}</span>${r.s?`<div style="width:${r.s.g/maxM*100}%">${sbar(r.s.c,r.s.g)}</div>`:'<div></div>'}<span>${r.s?r.s.g:0} Sp.</span></div>`).join('')}</section>`;
+  <section class="card"><h2>Monatsbilanz</h2>${placeHeat(mrows)}</section>`;
 }
 
 function renderYear(){
@@ -480,13 +492,20 @@ function renderYear(){
   const mw=Math.max(...L.map(x=>x.c[0])),ml=Math.max(...L.map(x=>x.c[3]));
   const kings=L.filter(x=>x.c[0]===mw).map(x=>x.n),lant=L.filter(x=>x.c[3]===ml).map(x=>x.n);
   const months=[...new Set(list.filter(g=>!g.nodate).map(g=>g.date.slice(0,7)))].sort();
-  const mrow=k=>{const gs=list.filter(g=>(!g.nodate&&g.date.startsWith(k))),S=stats(gs),w=Math.max(...S.map(x=>x.c[0])),l=Math.max(...S.map(x=>x.c[3]));return `<tr><td>${MON[+k.slice(5)-1]}</td><td>${gs.length}</td><td class="w">${esc(S.filter(x=>x.c[0]===w).map(x=>x.n).join(' & '))} <small>${w}×</small></td><td class="l">${esc(S.filter(x=>x.c[3]===l).map(x=>x.n).join(' & '))} <small>${l}×</small></td></tr>`};
   const bm=months.slice().sort((a,b)=>list.filter(g=>g.date.startsWith(b)).length-list.filter(g=>g.date.startsWith(a)).length)[0];
+  const PCX=['#1f8a5f','#3b7dd8','#e8a317','#d1242f'],pct=(a,b)=>b?Math.round(a/b*100):0,names=L.map(x=>x.n);
+  const wc={},gc={};for(const g of list){if(g.nodate)continue;const k=g.date.slice(0,7);gc[k]=(gc[k]||0)+1;for(const p of result(g).win)(wc[k]||(wc[k]={}))[p]=((wc[k]||{})[p]||0)+1;}
   return yc+`<section class="card yhero"><h2>Jolly-Jahr ${esc(Y)}</h2>
-  <div class="kpis" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${gamesKpi(list.length,Y)}<div class="kpi"><b>${rounds}</b><span class="mute">Runden</span></div><div class="kpi"><b>${days}</b><span class="mute">Spieltage</span></div><div class="kpi"><b>ca. ${Math.round(rounds*mp.m/60)}</b><span class="mute">Stunden am Tisch</span></div></div>
+  <div class="kpis kpis4">${gamesKpi(list.length,Y)}<div class="kpi"><b>${rounds}</b><span class="mute">Runden</span></div><div class="kpi"><b>${days}</b><span class="mute">Spieltage</span></div><div class="kpi"><b>${Math.round(rounds*mp.m/60)}</b><span class="mute">Stunden</span></div></div>
   <div class="yaw"><div class="w"><span>Spieler des Jahres</span><b>${esc(kings.join(' & '))}</b><span>${mw} Siege</span></div><div class="l"><span>Rote Laterne</span><b>${esc(lant.join(' & '))}</b><span>${ml} Niederlagen</span></div>${bm?`<div><span>Fleißigster Monat</span><b>${MON[+bm.slice(5)-1]}</b><span>${list.filter(g=>!g.nodate&&g.date.startsWith(bm)).length} Spiele</span></div>`:''}</div></section>
-  <section class="card"><h2>Rangliste ${esc(Y)}</h2><div class="scroll"><table><thead><tr><th>#</th><th>Spieler</th><th>Siege</th><th>Platz 2</th><th>Platz 3</th><th>Verloren</th><th>Siegquote</th><th>Form</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${i+1}</td><td><button class="plink" data-player="${esc(x.n)}">${esc(x.n)}</button></td><td>${x.c[0]}</td><td>${x.c[1]}</td><td>${x.c[2]}</td><td>${x.c[3]}</td><td>${Math.round(x.c[0]/x.g*100)} %</td><td>${formHtml(x.n,5)}</td></tr>`).join('')}</tbody></table></div>${blockNote(Y)}</section>
-  <section class="card"><h2>Monat für Monat</h2><div class="scroll"><table><thead><tr><th>Monat</th><th>Spiele</th><th>Meiste Siege</th><th>Meiste Niederlagen</th></tr></thead><tbody>${months.map(mrow).join('')}</tbody></table></div></section>
+  <section class="card"><h2>Rangliste</h2>${legendX(PCX.map((c,k)=>[c,['Gewonnen','Platz 2','Platz 3','Verloren'][k]]))}
+  ${fig('bar',{labels:true,keep:true,cats:names,series:[0,1,2,3].map(k=>({n:['Gewonnen','Platz 2','Platz 3','Verloren'][k],c:PCX[k],v:L.map(s=>s.c[k])})),tipT:i=>L[i].n+' · '+L[i].g+' Spiele'})}
+  <div class="scroll"><table class="kt"><thead><tr><th></th>${L.map(x=>`<th><button class="plink" data-player="${esc(x.n)}">${esc(x.n)}</button></th>`).join('')}</tr></thead><tbody>
+  <tr><td>Form</td>${L.map(x=>`<td>${formHtml(x.n,5)}</td>`).join('')}</tr>
+  <tr><td>Siege</td>${L.map(x=>`<td><b>${pct(x.c[0],x.g)} %</b></td>`).join('')}</tr>
+  <tr><td>Niederlagen</td>${L.map(x=>`<td>${pct(x.c[3],x.g)} %</td>`).join('')}</tr></tbody></table></div>
+  ${blockN(Y)?`<p class="foot">inkl. ${blockN(Y)} Spiele aus dem Block (nur Platzierungen)</p>`:''}</section>
+  ${months.length?`<section class="card"><h2>Siege Monat für Monat</h2>${heatTable(months,names.map(n=>({n,l:n,c:colorHex(n),dot:true})),(m,k)=>(wc[m]||{})[names[k]],{total:m=>gc[m]})}</section>`:''}
   <section class="card"><h2>Rekorde ${esc(Y)}</h2>${factsHtml(funFacts(list))}</section>`;
 }
 // Spiele aus dem Block (vor Excel): nur Platzierungen bekannt
@@ -515,6 +534,17 @@ const LEGH=`<div class="legend"><span><i class="c1"></i>Gewonnen</span><span><i 
 const LEG=`<div class="legend"><span><i class="c1"></i>Gewonnen</span><span><i class="c2"></i>Platz 2</span><span><i class="c3"></i>Platz 3</span><span><i class="c4"></i>Verloren</span></div>`;
 
 const wideFig=(nCat,per,html)=>`<div class="scroll scend"><div style="min-width:${Math.max(0,nCat*per)}px">${html}</div></div>`;
+// Heatmap: Monate untereinander (neueste oben), Spalten mit eigener Farbe, Farbe je nach Wert
+const hexA=(c,a)=>{c=String(c);if(c[0]==='#'){const n=parseInt(c.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}const m=c.match(/[\d.]+/g)||[0,0,0];return `rgba(${m[0]},${m[1]},${m[2]},${a})`};
+// tatsächliche Farbe einer CSS-Variablen (auch bei light-dark)
+const colorHex=n=>{const d=document.createElement('i');d.style.color=colorOf(n);document.body.append(d);const c=getComputedStyle(d).color;d.remove();return c};
+function heatTable(months,cols,val,opt){opt=opt||{};const ms=months.slice().sort().reverse();if(!ms.length)return '<p class="mute">Keine Spiele mit Datum.</p>';
+  const mx=Math.max(1,...ms.flatMap(m=>cols.map((_,k)=>val(m,k)||0)));let yr='',rows='';
+  for(const m of ms){if(m.slice(0,4)!==yr){yr=m.slice(0,4);rows+=`<tr class="yr"><td colspan="${cols.length+1+(opt.total?1:0)}">${yr}</td></tr>`}
+    rows+=`<tr><td class="m">${MON[+m.slice(5)-1].slice(0,3)}</td>${cols.map((c,k)=>{const v=val(m,k)||0,a=v?0.16+0.84*v/mx:0;return `<td class="h" style="${v?`background:${hexA(c.c,a.toFixed(2))};${a>.55?'color:#fff':''}`:''}" title="${esc(c.n)} · ${MON[+m.slice(5)-1]} ${m.slice(0,4)}: ${v}">${v||''}</td>`}).join('')}${opt.total?`<td class="t">${opt.total(m)||''}</td>`:''}</tr>`}
+  return `<div class="heat"><table><thead><tr><th></th>${cols.map(c=>`<th>${c.dot?`<i style="background:${c.c}"></i>`:''}<span style="${c.tc?`color:${c.c}`:''}">${esc(c.l)}</span></th>`).join('')}${opt.total?'<th class="t">Sp.</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`}
+const PLC=[{n:'Gewonnen',l:'1.',c:'#1f8a5f',tc:1},{n:'Platz 2',l:'2.',c:'#3b7dd8',tc:1},{n:'Platz 3',l:'3.',c:'#e8a317',tc:1},{n:'Verloren',l:'4.',c:'#d1242f',tc:1}];
+const placeHeat=rows=>{const M=Object.fromEntries(rows.filter(r=>r.s).map(r=>[r.k,r.s]));return heatTable(Object.keys(M),PLC,(m,k)=>M[m].c[k],{total:m=>M[m].g})};
 const legendX=items=>`<div class="legend">${items.map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
 // Verspielte Spiele: Laufstände nach jeder Runde
 // Verspielt: schon fast am Ziel und in Führung (bzw. ganz knapp dran) und trotzdem nicht gewonnen
@@ -553,7 +583,8 @@ function renderStats(){
   const mlab=k=>MON[+k.slice(5)-1].slice(0,3)+(ui.year==='alle'?' '+k.slice(2,4):'');
   const perM=fn=>names.map(n=>({n,c:colorOf(n),v:mk.map(k=>list.filter(g=>(!g.nodate&&g.date.startsWith(k))&&fn(g).includes(n)).length)}));
   const PMm=ui.pm||'w';
-  const bm=fig('bar',{keep:true,labels:true,cats:mk.map(mlab),series:perM(g=>PMm==='w'?result(g).win:result(g).lose),tipT:i=>(PMm==='w'?'Siege ':'Niederlagen ')+MON[+mk[i].slice(5)-1]+' '+mk[i].slice(0,4)});
+  const pmc={};for(const g of list){if(g.nodate)continue;const k=g.date.slice(0,7),r=result(g);for(const p of (PMm==='w'?r.win:r.lose)){(pmc[k]||(pmc[k]={}))[p]=((pmc[k]||{})[p]||0)+1;}}
+  const bm=heatTable(mk,names.map(n=>({n,l:n,c:colorHex(n),dot:true})),(m,k)=>(pmc[m]||{})[names[k]]);
   // Monatsbilanz eines Spielers
   const mrows=mk.map(k=>{const s=stats(list.filter(g=>(!g.nodate&&g.date.startsWith(k))&&g.players.includes(ui.who))).find(x=>x.n===ui.who);return {k,all:list.filter(g=>(!g.nodate&&g.date.startsWith(k))).length,s}});
   const maxM=Math.max(1,...mrows.map(r=>r.s?r.s.g:0));
@@ -585,11 +616,11 @@ function renderStats(){
   ${blockN(ui.year)?`<p class="foot">inkl. ${blockN(ui.year)} Spiele aus dem Block (nur Platzierungen)</p>`:''}</section>
   <section class="card"><h2>Sitzplätze</h2><div class="seatstat">${SS.map((x,k)=>`<div>${seatImg(k,52)}<b>${pct(x.c[0],x.g)} %</b><span class="mute">Siege</span>${mbar(x.c)}<span class="mute">Ø ${x.g?avgPts(x):0}</span></div>`).join('')}</div></section>
   ${nbCard(list,L.map(x=>x.n))}
-  ${mk.length?`<section class="card"><div class="ch"><h2>Pro Monat</h2>${seg([['w','Siege'],['l','Niederlagen']],PMm,'pm')}</div>${legend(names)}${wideFig(mk.length,86,bm)}</section>`:''}
+  ${mk.length?`<section class="card"><div class="ch"><h2>Pro Monat</h2>${seg([['w','Siege'],['l','Niederlagen']],PMm,'pm')}</div>${bm}</section>`:''}
   ${ajc}
   ${vsc}
-  <section class="card"><div class="ch"><h2>Monatsbilanz</h2>${seg(L.map(s=>[s.n,s.n]),ui.who,'who')}</div>${LEG}
-  ${wideFig(mrows.length,86,fig('bar',{keep:true,labels:true,cats:mrows.map(r=>mlab(r.k)),series:[0,1,2,3].map(k=>({n:['Gewonnen','Platz 2','Platz 3','Verloren'][k],c:PCX[k],v:mrows.map(r=>r.s?r.s.c[k]:0)})),tipT:i=>ui.who+' · '+MON[+mrows[i].k.slice(5)-1]+' '+mrows[i].k.slice(0,4)}))}</section>`;
+  <section class="card"><div class="ch"><h2>Monatsbilanz</h2>${seg(L.map(s=>[s.n,s.n]),ui.who,'who')}</div>
+  ${placeHeat(mrows)}</section>`;
 }
 
 function render(){
@@ -663,7 +694,7 @@ function goLocal(msg){local=true;loaded=true;try{games=(JSON.parse(localStorage.
 render();
 const isMeta=b=>b&&b.players&&typeof b.players==='object'&&/^\d{4}$/.test(String(b.year));
 const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
-async function load(){const r=await api('all');rev=r.rev;games=(r.games||[]).map(x=>clean(x.id,x));blocks=(r.meta||[]).filter(isMeta);loaded=true;setStatus('Synchronisiert für alle.');render();}
+async function load(){const r=await api('all');rev=r.rev;games=(r.games||[]).map(x=>clean(x.id,x));blocks=(r.meta||[]).filter(isMeta);setQuotes(r.quotes);loaded=true;setStatus('Synchronisiert für alle.');render();}
 function showLogin(msg){$('#login').classList.add('on');$('#loginerr').textContent=msg||'';setTimeout(()=>$('#code').focus(),50);}
 function start(){load().catch(e=>{if(e.code!=='auth')setStatus(e.message==='config'?'Die App ist noch nicht fertig eingerichtet (Adresse fehlt in config.js).':'Spiele lassen sich gerade nicht laden. Internetverbindung prüfen.');});}
 $('#loginf').addEventListener('submit',async ev=>{ev.preventDefault();const c=$('#code').value.trim().toUpperCase().replace(/\s+/g,'');if(!c)return;
