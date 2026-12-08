@@ -453,6 +453,28 @@ table.rt tfoot tr.xtr .mk .zu svg.ilk{width:12px;height:12px;margin-right:1px}
  table.rt tfoot tr.xtr td{font-size:10.5px}
  table.rt tfoot tr.xtr .mk em{font-size:11px;padding:1px 5px}
 }
+/* ===== v29 Zähler + schwarzes Schloss ===== */
+.ent .cnt{display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;justify-self:center;border-radius:50%;background:var(--soft);border:1.5px solid #d3dcd7;font:800 15px Inter,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.ent .cnt.cj{border-color:#9fd3b8}.ent .cnt.cjm{border-color:#f0b5b9}.ent .cnt.ca{border-color:#b5c9ec}
+.ent .cnt.on{color:#fff;border-color:transparent}
+.ent .cnt.cj.on{background:linear-gradient(180deg,#24925f,#1b7a4f)}
+.ent .cnt.cjm.on{background:linear-gradient(180deg,#e0414b,#c21f2a)}
+.ent .cnt.ca.on{background:linear-gradient(180deg,#3d78d6,#2a5fb8)}
+.ent .cnt.pop{animation:cpop .18s ease-out}
+@keyframes cpop{50%{transform:scale(1.18)}}
+.ent .zub.on:not(.hgb){background:#fff;border:2px solid #151a18;box-shadow:0 2px 6px -2px rgba(0,0,0,.35)}
+.ent .zub.on:not(.hgb) svg.ilk{stroke:#151a18}
+.ent .zub.on:not(.hgb) svg.ilk rect{fill:#151a18;stroke:#151a18}
+.mk .zu{background:#fff;color:#151a18;box-shadow:inset 0 0 0 1.5px #151a18}
+.mk .zu svg.ilk{stroke:#151a18}
+.mk .zu svg.ilk rect{fill:#151a18}
+.ent{padding:5px 0}
+.ent input{min-height:38px}
+.cnthint{font-size:12px;color:var(--mute);margin:6px 0 0}
+/* ± bleibt ausgeblendet, Minus wird direkt eingetippt */
+.ent .pm,.ent button.pm,.ent.hd .pm{display:none!important}
+.ent{grid-template-columns:46px minmax(70px,1fr) repeat(5,34px);gap:6px}
+@media(max-width:600px){.ent{grid-template-columns:42px minmax(60px,1fr) repeat(5,32px);gap:5px}}
 </style>
 </head>
 <body>
