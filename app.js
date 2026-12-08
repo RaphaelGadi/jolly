@@ -657,6 +657,24 @@ function cntStep(btn,d){const gid=btn.closest('[data-g]').dataset.g,kind=btn.dat
  app.addEventListener('pointerup',end);app.addEventListener('pointercancel',end);
  app.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('button[data-cnt]'))e.preventDefault();});
  app.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-cnt]');if(b&&e.detail===0)cntStep(b,1);},true);}
+// Pfeiltasten in „Runde eintragen“
+function entCells(row){return [...row.querySelectorAll('input[data-i],button[data-cnt],button[data-zu],button[data-hgl]')];}
+function entFocus(el){if(!el)return;el.focus();if(el.select&&el.tagName==='INPUT')el.select();}
+$('#app').addEventListener('keydown',e=>{const t=e.target;const f=t.closest&&t.closest('form.roundf');if(!f||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return;
+  const rows=[...f.querySelectorAll('.ent:not(.hd)')],row=t.closest('.ent');if(!row)return;const r=rows.indexOf(row),cells=entCells(row),c=cells.indexOf(t);if(c<0)return;
+  const isIn=t.tagName==='INPUT',k=e.key;
+  const go=(rr,cc)=>{const tr=rows[rr];if(!tr)return false;const cs=entCells(tr);let x=cs[Math.max(0,Math.min(cs.length-1,cc))];
+    // gesperrte Felder überspringen
+    let step=cc>=c?1:-1,guard=0;while(x&&x.disabled&&guard++<8){x=cs[cs.indexOf(x)+step]||cs[cs.indexOf(x)-step];}
+    entFocus(x);return true;};
+  if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();go(r+(k==='ArrowDown'?1:-1),c);return;}
+  if(k==='ArrowRight'){if(isIn&&!(t.selectionStart===t.selectionEnd&&t.selectionEnd===t.value.length))return;e.preventDefault();let n=c+1;while(cells[n]&&cells[n].disabled)n++;if(cells[n])entFocus(cells[n]);else go(r+1,0);return;}
+  if(k==='ArrowLeft'){if(isIn&&!(t.selectionStart===t.selectionEnd&&t.selectionStart===0))return;e.preventDefault();let n=c-1;while(n>=0&&cells[n].disabled)n--;if(n>=0)entFocus(cells[n]);else if(r>0){const cs=entCells(rows[r-1]);entFocus(cs[cs.length-1]);}return;}
+  if(isIn)return;
+  if(k==='Enter'){e.preventDefault();const ins=[...f.querySelectorAll('input[data-i]')],nx=ins[r+1];if(nx)entFocus(nx);else f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));return;}
+  if(t.dataset.cnt!=null){if(k===' '||k==='+'){e.preventDefault();cntStep(t,1);}else if(k==='-'||k==='−'||k==='Backspace'||k==='Delete'){e.preventDefault();cntStep(t,-1);}return;}
+  if(k===' '||k==='+'){e.preventDefault();const sel=t.dataset.zu!=null?`[data-zu="${t.dataset.zu}"]`:`[data-hgl="${t.dataset.hgl}"]`,gid=f.dataset.g;t.click();const nf=document.querySelector(`form.roundf[data-g="${CSS.escape(gid)}"] ${sel}`);if(nf)nf.focus();}
+});
 // Enter: weiter zum Punktefeld des nächsten Spielers, beim letzten speichern
 $('#app').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const f=e.target.closest&&e.target.closest('form.roundf');if(!f||e.target.tagName!=='INPUT')return;
   const i=+(e.target.dataset.i??e.target.dataset.jl??e.target.dataset.jn??e.target.dataset.ac);const ins=[...f.querySelectorAll('input[data-i]')],pos=ins.findIndex(x=>+x.dataset.i===i),nx=ins[pos+1];e.preventDefault();
