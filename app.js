@@ -9,7 +9,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='29';
+const APPVER='30';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
 (()=>{const st=document.createElement('style');st.textContent="#wow{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#wow .wowc{width:min(680px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .55s cubic-bezier(.2,1.6,.4,1)}\n#wow b{display:block;font:400 clamp(26px,6.5vw,46px)/1.08 \"Archivo Black\",sans-serif;overflow-wrap:anywhere;color:#1f8a5f;transform:rotate(-3deg);animation:wowwig 1.2s ease-in-out infinite}\n#wow span{display:block;margin-top:16px;font:700 clamp(20px,5vw,28px) Inter,sans-serif}\n#wow small{display:block;margin-top:12px;color:var(--mute);font-size:13px}\n@keyframes wowbg{from{opacity:0}}\n@keyframes wowpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}\n@keyframes wowwig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}\n@media(prefers-reduced-motion:reduce){#wow,#wow .wowc,#wow b{animation:none}}\n#endp{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#endp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#endp .endc{position:relative;width:min(520px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:24px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .6s cubic-bezier(.2,1.6,.4,1)}\n#endp .emo{font-size:clamp(40px,11vw,60px);line-height:1.1}\n#endp .endw b{display:block;font:400 clamp(28px,7vw,44px)/1.1 \"Archivo Black\",sans-serif;color:#1f8a5f;margin-top:6px;overflow-wrap:anywhere}\n#endp .endw span,#endp .endl span{display:block;color:var(--mute);font-size:15px;margin-top:4px}\n#endp .endm{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:16px 0 4px;font-size:15px;color:var(--mute)}\n#endp .endl{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}\n#endp .endl .emo{font-size:clamp(28px,8vw,40px);animation:endsad 2.4s ease-in-out infinite}\n#endp .endl b{display:block;font:700 clamp(19px,5vw,24px) Inter,sans-serif;color:var(--red);margin-top:4px}\n#endp small{display:block;margin-top:14px;color:var(--mute);font-size:13px}\n#endp .endtie{margin:12px 0 0;font-weight:600;color:#7a5a00;background:#fff4d6;border-radius:10px;padding:8px}\n@keyframes endsad{0%,100%{transform:translateY(0)}50%{transform:translateY(4px) rotate(-4deg)}}\n@media(prefers-reduced-motion:reduce){#endp,#endp .endc,#endp .endl .emo{animation:none}}\n"+"#endp .endc{width:min(540px,100%);padding:22px 18px 16px;overflow:hidden}\n#endp .endw{position:relative;margin:-22px -18px 0;padding:18px 16px 16px;background:radial-gradient(120% 90% at 50% 0%,#fff6d1 0%,#ffe08a 55%,#f5c242 100%);color:#3d2c00}\n#endp .crown{font-size:clamp(46px,13vw,68px);line-height:1;animation:endbounce 1.1s cubic-bezier(.3,1.6,.5,1) infinite alternate}\n#endp .wname{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}\n#endp .wname b{font:400 clamp(34px,9vw,54px)/1 \"Archivo Black\",sans-serif;color:#1d5f3c;text-shadow:0 2px 0 #fff8dc;animation:endglow 1.6s ease-in-out infinite}\n#endp .wpts{font:700 15px Inter,sans-serif;color:#6b5000}\n#endp .wlab{font:800 13px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a6400;margin-top:6px}\n#endp .quote{margin:8px auto 0;max-width:30ch;font:italic 700 clamp(17px,4.6vw,21px)/1.3 Inter,sans-serif}\n#endp .endw .quote{color:#3d2c00}\n#endp .endm{margin:14px 0 2px}\n#endp .endl{position:relative;margin:14px -18px 0;padding:56px 16px 16px;border-top:0;background:linear-gradient(#e9eef2,#d7dfe6);color:#2f3a44;overflow:hidden}\n#endp .cloud{position:absolute;left:50%;top:4px;width:120px;height:60px;transform:translateX(-50%)}\n#endp .cloud .cl{display:block;font-size:40px;line-height:1;text-align:center;filter:grayscale(.6)}\n#endp .drop{position:absolute;top:30px;width:2px;height:10px;border-radius:2px;background:#5b88b5;opacity:.8;animation:endrain .9s linear infinite}\n#endp .lname{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}\n#endp .lname b{font:800 clamp(22px,6vw,30px) Inter,sans-serif;color:#b3121f;animation:endsad 2.4s ease-in-out infinite;display:inline-block}\n#endp .lname span{font-size:14px;color:#55626e}\n#endp .endl .quote{color:#2f3a44}\n@keyframes endbounce{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-8px) rotate(6deg) scale(1.08)}}\n@keyframes endglow{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}\n@keyframes endrain{from{transform:translateY(0);opacity:.85}to{transform:translateY(34px);opacity:0}}\n@media(prefers-reduced-motion:reduce){#endp .crown,#endp .wname b,#endp .drop,#endp .lname b{animation:none}}\n"+"#endp .endc{animation:endslam .75s cubic-bezier(.2,1.45,.35,1) both}\n#endp .flash{position:fixed;inset:0;background:#fff;pointer-events:none;animation:endflash .7s ease-out forwards}\n#endp .endw::after{content:\"\";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 48%,transparent 66%);background-size:250% 100%;animation:endshine 2.4s ease-in-out .8s infinite;pointer-events:none}\n#endp .wname b{animation:none}\n#endp .wname b .lt{display:inline-block;animation:ltpop .6s cubic-bezier(.2,1.8,.4,1) both,ltwave 1.6s ease-in-out 1.4s infinite}\n#endp .endl{animation:endshake .7s ease-in-out 1.6s both}\n#endp .tears{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n#endp .tears span{position:absolute;top:-30px;font-size:22px;opacity:0;animation:tearfall 2.6s ease-in infinite}\n#endp .endl>*:not(.tears){position:relative;z-index:1}\n@keyframes endslam{0%{transform:scale(2.3) rotate(-10deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}\n@keyframes endflash{from{opacity:.85}to{opacity:0;visibility:hidden}}\n@keyframes endshine{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}\n@keyframes ltpop{0%{transform:translateY(-70px) scale(.2) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}\n@keyframes ltwave{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px) rotate(-4deg)}50%{transform:translateY(0)}}\n@keyframes endshake{0%,100%{transform:none}15%{transform:translateX(-10px) rotate(-1.5deg)}30%{transform:translateX(9px) rotate(1.5deg)}45%{transform:translateX(-7px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}\n@keyframes tearfall{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.9}100%{transform:translateY(170px) rotate(25deg);opacity:0}}\n@media(prefers-reduced-motion:reduce){#endp .endc,#endp .flash,#endp .endw::after,#endp .wname b .lt,#endp .endl,#endp .tears span{animation:none}#endp .flash{display:none}#endp .tears{display:none}}\n"+"#endp .wname b .lt{font:inherit;color:inherit;margin:0;display:inline-block}\n";document.head.append(st)})();
 let db=null,games=[],local=false,loaded=false,blocks=[],rev=0;
@@ -563,6 +563,59 @@ function blownStats(list){const lim=950,per={},items=[];let near=null,lead=null;
       if(n>1&&(!lead||ld[i]>lead.v))lead={v:ld[i],p,g,lost};});}
   items.sort((a,b)=>b.g.date.localeCompare(a.g.date)||b.g.created-a.g.created);
   return {lim,per,near,lead,items}}
+
+// Siegquote im Verlauf: kleine Diagramme pro Person
+function trendCard(list,names){
+  const seqs={};names.forEach(n=>seqs[n]=[]);
+  for(const g of list){const r=result(g);g.players.forEach(p=>{if(seqs[p])seqs[p].push(r.win.includes(p)?1:0)})}
+  const minLen=Math.min(...names.map(n=>seqs[n].length));if(!names.length||minLen<8)return '';
+  const win=Math.min(40,Math.max(8,Math.floor(minLen/2)));
+  const roll=a=>a.map((_,i)=>i<win-1?null:a.slice(i-win+1,i+1).reduce((x,y)=>x+y,0)/win).filter(v=>v!=null);
+  const R={};names.forEach(n=>R[n]=roll(seqs[n]));
+  const top=Math.max(.5,Math.ceil(Math.max(...names.flatMap(n=>R[n]))*10)/10);
+  const W=220,H=104,Lp=34,Rp=6,T=8,B=8,yv=v=>T+(H-T-B)*(1-v/top);
+  const fair=1/(list.some(g=>g.players.length===4)?4:3);
+  const line=(n,col,w)=>{const r=R[n];if(r.length<2)return '';return `<polyline fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" points="${r.map((v,i)=>`${(Lp+(W-Lp-Rp)*i/(r.length-1)).toFixed(1)},${yv(v).toFixed(1)}`).join(' ')}"/>`};
+  const cards=names.slice().sort((a,b)=>R[b][R[b].length-1]-R[a][R[a].length-1]).map(n=>{const e=R[n][R[n].length-1];
+    let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Siegquote ${esc(n)}">`;
+    [0,fair,top].forEach(v=>{s+=`<line x1="${Lp}" x2="${W-Rp}" y1="${yv(v)}" y2="${yv(v)}" stroke="${v===fair?'#9aa6a0':'#e7ebe9'}"${v===fair?' stroke-dasharray="3 3"':''}/><text x="${Lp-5}" y="${yv(v)+4}" font-size="12" fill="#6f7c76" text-anchor="end">${Math.round(v*100)}%</text>`});
+    names.filter(q=>q!==n).forEach(q=>s+=line(q,'#dfe5e2',1.2));s+=line(n,colorHex(n),2.2);
+    s+=`<circle cx="${W-Rp}" cy="${yv(e)}" r="3.5" fill="${colorHex(n)}" stroke="#fff" stroke-width="1.5"/></svg>`;
+    return `<div class="smc"><div class="smh"><b><span class="kzd2" style="background:${colorHex(n)}"></span>${esc(n)}</b><span class="mute">aktuell <b class="ink">${Math.round(e*100)} %</b></span></div>${s}</div>`}).join('');
+  return `<section class="card"><h2>Siegquote im Verlauf</h2><p class="mute sub2">Gleitend über die jeweils letzten ${win} Spiele. Gestrichelt ist der faire Anteil von ${Math.round(fair*100)} %.</p><div class="smg">${cards}</div></section>`;
+}
+// Führung zur Spielmitte und Aufholjagden
+function leadCard(list,names){
+  const o={};names.forEach(n=>o[n]={led:0,held:0,blown:0,wins:0,come:0,last:0});let n=0,lw=0;
+  for(const g of list){const R=g.rounds.filter((_,k)=>!g.kor.includes(k));if(R.length<4||g.players.length<3)continue;
+    const h=Math.floor(R.length/2),cum=g.players.map((_,i)=>R.slice(0,h).reduce((a,r)=>a+r[i],0)),mx=Math.max(...cum),mn=Math.min(...cum),w=result(g).win;n++;
+    let leaderWon=false;g.players.forEach((p,i)=>{const x=o[p];if(!x)return;const L=cum[i]===mx,W=w.includes(p);
+      if(L){x.led++;if(W){x.held++;leaderWon=true}else x.blown++}if(W){x.wins++;if(!L)x.come++;if(cum[i]===mn)x.last++}});if(leaderWon)lw++;}
+  if(n<5)return '';
+  const P=names.slice().sort((a,b)=>o[b].wins-o[a].wins),mxW=Math.max(1,...P.map(p=>o[p].wins));
+  const rows=P.map(p=>{const x=o[p];return `<div class="fr"><span class="nm"><span class="kzd2" style="background:${colorHex(p)}"></span>${esc(p)}</span>
+    <div class="fbar" style="width:${x.wins/mxW*100}%">${x.held?`<i style="flex:${x.held}" class="fb1">${x.held}</i>`:''}${x.come?`<i style="flex:${x.come}" class="fb2">${x.come}</i>`:''}</div>
+    <span class="fnum">${x.led?Math.round(x.held/x.led*100)+' %':'–'}<small>${x.held} von ${x.led}</small></span><span class="fnum fred">${x.blown}×</span></div>`}).join('');
+  return `<section class="card"><h2>Führung und Aufholjagd</h2><p class="mute sub2">Ausgewertet wird der Stand zur Spielmitte (${n} Spiele).</p>
+  <div class="fhero"><b>${Math.round(lw/n*100)} %</b><span>Wer zur Halbzeit führt, gewinnt am Ende. Sonst dreht sich das Spiel noch.</span></div>
+  <div class="fr fh"><span></span><span>Siege</span><span>Führung gehalten</span><span>Führung verspielt</span></div>${rows}
+  ${legendX([['#1f8a5c','Sieg aus Führung'],['#8cc9a6','Sieg durch Aufholjagd']])}
+  <p class="mute kzn">Von ganz hinten zur Halbzeit noch gewonnen: ${P.map(p=>`${esc(p)} ${o[p].last}×`).join(', ')}.</p></section>`;
+}
+// Spielstil: Minusrunden gegen große Runden
+function styleCard(list,names){
+  const o={};names.forEach(n=>o[n]={r:0,neg:0,hi:0,sum:0});
+  for(const g of list)g.players.forEach((p,i)=>{const x=o[p];if(!x)return;g.rounds.forEach((r,k)=>{if(g.kor.includes(k))return;const v=r[i];x.r++;x.sum+=v;if(v<0)x.neg++;if(v>=150)x.hi++;})});
+  const P=names.filter(p=>o[p].r>=20);if(P.length<2)return '';
+  P.forEach(p=>{const x=o[p];x.nq=x.neg/x.r;x.hq=x.hi/x.r;x.avg=x.sum/x.r});
+  const mH=P.reduce((a,p)=>a+o[p].hq,0)/P.length,mN=P.reduce((a,p)=>a+o[p].nq,0)/P.length,mx=Math.max(...P.flatMap(p=>[o[p].nq,o[p].hq]));
+  const tag=x=>x.hq>mH&&x.nq>mN?['riskant','t-r']:x.hq<=mH&&x.nq<=mN?['konstant','t-k']:x.hq>mH?['stark','t-k']:['wacklig','t-w'];
+  const rows=P.sort((a,b)=>o[b].avg-o[a].avg).map(p=>{const x=o[p],t=tag(x);return `<div class="sr"><span class="nm"><span class="kzd2" style="background:${colorHex(p)}"></span>${esc(p)}<span class="stag ${t[1]}">${t[0]}</span></span>
+    <div class="sl"><span>${Math.round(x.nq*100)} %</span><i style="width:${x.nq/mx*80}%"></i></div><div class="sh"><i style="width:${x.hq/mx*80}%"></i><span>${Math.round(x.hq*100)} %</span></div><span class="fnum">${Math.round(x.avg)}</span></div>`}).join('');
+  return `<section class="card"><h2>Spielstil</h2><p class="mute sub2">Wie oft gibt es große Runden (ab +150) und wie oft Minusrunden?</p>
+  <div class="sr fh"><span></span><span style="text-align:right">Minusrunden</span><span>Runden ab +150</span><span style="text-align:right">Ø Runde</span></div>${rows}
+  <p class="mute kzn">konstant = weniger Minus und weniger große Runden als der Schnitt, riskant = von beidem mehr, stark = mehr große Runden bei wenig Minus, wacklig = umgekehrt.</p></section>`;
+}
 function renderStats(){
   const all=games.filter(g=>g.status==='done'&&g.rounds.length);
   if(!all.length)return `<section class="card empty"><h2>Noch keine Statistik</h2><p class="mute">Sobald das erste Spiel beendet ist, siehst du hier die Auswertung.</p></section>`;
@@ -599,7 +652,22 @@ function renderStats(){
   const AJ=L.filter(s=>s.ar||s.jr||s.zc||s.hc),AJm=ui.aj||'a';
   const ajv=s=>AJm==='a'?s.as:AJm==='j'?s.js:AJm==='m'?s.jm:AJm==='z'?(s.zc||0):(s.hc||0);
   const ajs=AJ.slice().sort((a,b)=>ajv(b)-ajv(a));
-  const ajc=AJ.length?`<section class="card"><div class="ch"><h2>Asse, Jolly & Co.</h2>${seg([['a','Asse'],['j','Jolly'],['m','Jolly −'],['z','Zugedreht'],['h','Handglatte']],AJm,'aj')}</div>${fig('bar',{stack:true,labels:true,cats:ajs.map(s=>s.n),series:ajs.map((s,k)=>({n:s.n,c:AJm==='m'?'#d1242f':colorOf(s.n),v:ajs.map((_,q)=>q===k?ajv(s):0)})),tipT:i=>ajs[i].n+': '+ajv(ajs[i])+'×'})}</section>`:'';
+  // Kennzahlen: Zeilen = Kennzahl, Spalten = Spieler
+  const KZ={};for(const g of list){const hasC=g.aces.some(a=>a)||g.jolly.some(a=>a)||g.jm.some(a=>a),hasZ=g.zu.some(v=>v>=0);
+    g.players.forEach((p,i)=>{const o=KZ[p]||(KZ[p]={r:0,neg:0,dw:0,big:0,cg:0,zg:0,as:0,jp:0,jn:0,zu:0,hg:0});
+      g.rounds.forEach((r,k)=>{if(g.kor.includes(k))return;const v=r[i];o.r++;if(v<0)o.neg++;if(v<=-100)o.dw++;if(v>=200)o.big++;});
+      if(hasC){o.cg++;g.aces.forEach(a=>{if(a)o.as+=a[i]||0});g.rounds.forEach((_,k)=>{o.jp+=jPlus(g,k,i);o.jn+=jMinus(g,k,i);});}
+      if(hasZ){o.zg++;o.zu+=g.zu.filter(v=>v===i).length;o.hg+=g.hg.filter(v=>v===i).length;}});}
+  const kzP=L.filter(s=>s.g>0).map(s=>s.n);
+  const kv=(p,k)=>{const s=B0[p]||{g:0,c:[0,0,0,0]},o=KZ[p]||{};const n=s.c.reduce((a,v)=>a+v,0);
+    switch(k){case'win':return n?s.c[0]/n:null;case'pl':return n?s.c.reduce((a,v,q)=>a+v*(q+1),0)/n:null;case'neg':return o.r?o.neg/o.r:null;case'dw':return o.r?o.dw:null;case'big':return o.r?o.big:null;
+      case'as':return o.cg?o.as/o.cg:null;case'jp':return o.cg?o.jp/o.cg:null;case'jn':return o.cg?o.jn/o.cg:null;case'zu':return o.zg?o.zu/o.zg:null;case'hg':return o.zg?o.hg:null;}};
+  const pc=v=>Math.round(v*100)+' %',d1=v=>v.toFixed(1).replace('.',','),i0=v=>String(v);
+  const KG=[['Ergebnisse',[['Siegquote','win',1,pc],['Ø Platz','pl',-1,d1],['Minusrunden','neg',-1,pc],['Dawischt','dw',-1,i0],['200er','big',1,i0]]],
+    ['Karten · Schnitt pro Spiel',[['Asse','as',1,d1],['Jolly +','jp',1,d1],['Jolly −','jn',-1,d1],['Zugedreht','zu',1,d1],['Handglatte','hg',1,i0]]]];
+  const kzRow=([lab,k,dir,fmt])=>{const vs=kzP.map(p=>kv(p,k));const ok=vs.filter(v=>v!=null);if(!ok.length)return '';const best=dir>0?Math.max(...ok):Math.min(...ok),same=ok.every(v=>v===ok[0]);
+    return `<tr><td class="lb">${lab}</td>${vs.map(v=>`<td>${v==null?'<span class="mute">–</span>':(!same&&ok.length>1&&v===best?`<span class="bv">${fmt(v)}</span>`:fmt(v))}</td>`).join('')}</tr>`};
+  const ajc=kzP.length?`<section class="card"><h2>Kennzahlen</h2><p class="mute" style="margin:-4px 0 6px">Der Bestwert jeder Zeile ist grün markiert.</p><div class="kzw"><table class="kz"><thead><tr><th></th>${kzP.map(p=>`<th><span class="kzd" style="background:${colorHex(p)}"></span>${esc(p)}</th>`).join('')}</tr></thead><tbody>${KG.map(([g,rows])=>{const body=rows.map(kzRow).join('');return body?`<tr><td colspan="${kzP.length+1}" class="gh">${g}</td></tr>${body}`:''}).join('')}</tbody></table></div><p class="mute kzn">Dawischt = Runden ab −100, 200er = Runden ab +200, Handglatte als Gesamtzahl. Kartenwerte zählen nur Spiele, in denen sie eingetragen wurden.</p></section>`:'';
   const PC=['var(--p1)','var(--p2)','var(--p3)','var(--red)'],PN=['Gewonnen','Platz 2','Platz 3','Verloren'];
   const SS=[0,1,2,3].map(()=>({g:0,c:[0,0,0,0],pts:0}));
   for(const g of list){const t=totals(g),pl=places(g),n=g.players.length;g.players.forEach((_,i)=>{if(i>3)return;const x=SS[i];x.g++;x.pts+=t[i];x.c[pl[i]===n&&n>1?3:Math.min(pl[i],3)-1]++;});}
@@ -616,17 +684,15 @@ function renderStats(){
   <div class="plinks">${L.map(s=>`<button class="plink" data-player="${esc(s.n)}">${esc(s.n)} ›</button>`).join('')}</div>
   <div class="scroll"><table class="kt"><thead><tr><th></th>${L.map(s=>`<th>${esc(s.n)}</th>`).join('')}</tr></thead><tbody>
   <tr><td>Form</td>${L.map(s=>`<td>${formHtml(s.n,5)}</td>`).join('')}</tr>
-  <tr><td>Siege</td>${L.map(s=>`<td><b>${pct(s.c[0],s.g)} %</b></td>`).join('')}</tr>
-  <tr><td>Niederlagen</td>${L.map(s=>`<td>${pct(s.c[3],s.g)} %</td>`).join('')}</tr>
   <tr><td>Ø Endstand</td>${L.map(s=>`<td>${avgPts(s)}</td>`).join('')}</tr></tbody></table></div>
   ${blockN(ui.year)?`<p class="foot">inkl. ${blockN(ui.year)} Spiele aus dem Block (nur Platzierungen)</p>`:''}</section>
   ${ajc}
+  ${trendCard(list,kzP)}
+  ${leadCard(list,kzP)}
+  ${styleCard(list,kzP)}
   <section class="card"><h2>Sitzplätze</h2><div class="seatstat">${seq(4).map(k=>[SS[k],k]).map(([x,k])=>`<div>${seatImg(k,52)}<span class="pn">Platz ${seatNo(k)}</span><b>${pct(x.c[0],x.g)} %</b><span class="mute">Siege</span>${mbar(x.c)}<span class="mute">Ø ${x.g?avgPts(x):0}</span></div>`).join('')}</div></section>
   ${nbCard(list,L.map(x=>x.n))}
-  ${mk.length?`<section class="card"><div class="ch"><h2>Pro Monat</h2>${seg([['w','Siege'],['l','Niederlagen']],PMm,'pm')}</div>${bm}</section>`:''}
-  ${vsc}
-  <section class="card"><div class="ch"><h2>Monatsbilanz</h2>${seg(L.map(s=>[s.n,s.n]),ui.who,'who')}</div>
-  ${placeHeat(mrows)}</section>`;
+  ${vsc}`;
 }
 
 function render(){
