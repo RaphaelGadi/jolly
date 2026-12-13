@@ -1,6 +1,6 @@
 // Jolly: App-Dateien zwischenspeichern, Spieldaten nie.
-const CACHE = 'jolly-v36';
-const FILES = ['./', 'index.html', 'app.js', 'config.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+const CACHE = 'jolly-v37';
+const FILES = ['./', 'index.html', 'app.js', 'config.js', 'manifest.webmanifest', 'jolly-icon-192.png', 'jolly-icon-512.png', 'jolly-icon-180.png',
   'sitz1.webp', 'sitz2.webp', 'sitz3.webp', 'sitz4.webp',
   'fonts/archivo-black.woff2', 'fonts/inter-400.woff2', 'fonts/inter-500.woff2', 'fonts/inter-600.woff2', 'fonts/inter-700.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
