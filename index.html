@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-@font-face{font-family:'Archivo Black';src:url(fonts/archivo-black.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Archivo Black';src:url(fonts/inter-700.woff2) format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'Inter';src:url(fonts/inter-400.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Inter';src:url(fonts/inter-500.woff2) format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:'Inter';src:url(fonts/inter-600.woff2) format('woff2');font-weight:600;font-display:swap}
@@ -497,6 +497,57 @@ section.card:nth-of-type(4n+2) h2::before{content:"\2665\FE0E";color:#d64541}
 section.card:nth-of-type(4n+3) h2::before{content:"\2660\FE0E";color:var(--ink)}
 section.card:nth-of-type(4n) h2::before{content:"\2666\FE0E";color:#d64541}
 .ch h2::before{vertical-align:1px}
+.ent .ph{font:600 11px Inter,sans-serif;color:#a3aea9;letter-spacing:0;pointer-events:none}.ent .cnt.cj .ph{color:#6fae8d}.ent .cnt.cjm .ph{color:#d98a8f}.ent .cnt.ca .ph{color:#8ea6d6}.ent .zub:disabled .ph{opacity:.4}
+/* Eintragen direkt in der Rundentabelle */
+tr.inrow>td{background:#f1f7f4!important;vertical-align:top;padding:8px 2px 10px!important;border-top:2px solid var(--g1,#1d7a52)!important}
+tr.inrow>td:first-child{color:var(--g2,#145c3d);font-weight:800;vertical-align:top;padding-top:14px!important}
+tr.inrow td.ent{display:table-cell;border-bottom:0}
+tr.inrow input{display:block;width:100%;max-width:110px;margin:0 auto;height:34px;min-height:0!important;padding:0 4px;border:1.5px solid #cfdad5;border-radius:9px;text-align:center;font:700 15px Inter,sans-serif;background:#fff}
+tr.inrow input::placeholder{font-weight:500;font-size:12px;color:#a3aea9}
+tr.inrow .tg{display:grid;grid-template-columns:repeat(2,32px);justify-content:center;gap:5px 5px;margin-top:7px}
+tr.inrow .tg .cnt,tr.inrow .tg .zub{width:32px!important;height:32px!important;margin:0!important}
+tr.inrow .tg .ph{font-size:10.5px}
+tr.inrow .tg .cnt{font-size:14px}
+tr.inrow .tg .zub svg.ilk{width:15px;height:15px}tr.inrow .tg .zub svg.st{width:17px;height:17px}
+@media(min-width:620px){tr.inrow .tg{grid-template-columns:repeat(5,36px);gap:6px}tr.inrow .tg .cnt,tr.inrow .tg .zub{width:36px!important;height:36px!important}tr.inrow input{max-width:130px;height:38px;font-size:16px}}
+.gcard .savebar{display:flex;gap:8px;margin-top:12px}.gcard .savebar .pri{flex:1;min-height:48px;font-size:16px}
+.gcard details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.gcard details.more summary{cursor:pointer;color:var(--mute);font-size:13.5px;font-weight:600;list-style:none;padding:4px 0}
+.gcard details.more summary::-webkit-details-marker{display:none}.gcard details.more summary::after{content:" ▾"}.gcard details.more[open] summary::after{content:" ▴"}.gcard details.more .row{gap:6px;margin-top:6px}
+.gch{justify-content:flex-end!important;margin-bottom:4px}
+.gcard table.rt thead th{box-shadow:inset 0 -3px 0 #55615c!important;padding-bottom:10px}
+.gcard table.rt tbody tr:first-child td{padding-top:10px}
+/* Eine Schrift: Überschriften und Zahlen in Inter fett */
+h1,.card h2,h2.pname,tfoot td,.facts b,.tile .t,.tiles b,.seatstat b,.ent label,table.rt th{letter-spacing:-.015em}
+.card h2{font-size:20px!important}
+.sr .stag.t-x{background:#eef1f0;color:#34453d;font-weight:600}
+.sr .nm{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.sr{grid-template-columns:80px 1fr 1fr 40px!important;align-items:start}.sr .sx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:-2px}.sr .sx .stag{margin:0}
+.sr .sl,.sr .sh,.sr .fnum{margin-top:2px}
+.t-n{background:#eef1f0;color:#34453d}
+/* Eingabezeile: größer am Tablet */
+tr.inrow>td{box-shadow:inset 0 1px 0 #fff}
+tr.inrow>td:first-child{font-size:15px}
+tr.inrow input{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+tr.inrow input:focus{border-color:#1d7a52;box-shadow:0 0 0 3px rgba(29,122,82,.18);outline:none}
+tr.inrow input:not(:placeholder-shown){border-color:#9fc9b3}
+@media(min-width:620px){tr.inrow .tg{grid-template-columns:repeat(5,32px);gap:5px;margin-top:6px}tr.inrow .tg .cnt,tr.inrow .tg .zub{width:32px!important;height:32px!important}tr.inrow input{max-width:120px;height:34px;font-size:16px}}
+@media(min-width:620px){.sr{grid-template-columns:130px minmax(0,300px) minmax(0,300px) 60px!important;justify-content:space-between}}
+@media(orientation:landscape) and (max-height:900px) and (min-width:700px){table.rt thead th img{height:48px!important;width:auto!important}}
+.sr .sxd{grid-column:1/-1;font-size:12.5px;color:var(--mute);margin-top:-4px}
+.slg{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.slg>b{color:var(--ink);font-size:13px}.slg>b small{font-weight:400;color:var(--mute)}.slg>span{display:flex;align-items:baseline;gap:8px}.slg .stag{flex:none;margin:0!important;min-width:0}
+/* Punktefeld so hoch wie die Kreise */
+tr.inrow input{height:32px!important;border-radius:16px!important;border:1.5px solid #d3dcd7!important;font-size:15px!important}
+tr.inrow input:focus{border-color:#1d7a52!important}tr.inrow input:not(:placeholder-shown){border-color:#9fc9b3!important}
+.slg .stag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}.slg .stag.t-x{font-weight:600}.slg>span{line-height:1.35}
+.slg .stag.t-x{background:#eef1f0;color:#34453d}
+.nb th.nbc{font-size:10.5px;font-weight:600;color:var(--mute);line-height:1.2;text-align:left}.nb th.nbc span{display:block}.nbex{background:#f3f7f5;border-radius:10px;padding:8px 10px;font-size:13px}
+.nbsel{display:grid;grid-template-columns:36px 1fr;gap:6px 8px;align-items:center;margin-top:4px}.nbsel>span{font-size:12.5px;font-weight:600;color:var(--mute)}
+.nbsel .nbsw{grid-column:2;justify-self:start;padding:2px 12px;min-height:0;font-size:16px;line-height:1.4}
+.nbg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nbt{border:1px solid #e7ebe9;border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.nbt>b{grid-column:1/-1;font-size:15px}.nbv span{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.nbv small{font-size:11.5px;color:var(--mute)}
+.nbw{color:#1f8a5c}.nbl{color:#c0392b}.nbd{grid-column:1/-1;font-size:12px;color:var(--mute)}.nbd.up{color:#1f8a5c}.nbd.dn{color:#c0392b}
+.nbsel .seg{width:max-content;max-width:100%}.nbg{max-width:560px}
 </style>
 </head>
 <body>
