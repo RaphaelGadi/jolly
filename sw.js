@@ -1,5 +1,5 @@
 // Jolly: App-Dateien zwischenspeichern, Spieldaten nie.
-const CACHE = 'jolly-v42';
+const CACHE = 'jolly-v43';
 const FILES = ['./', 'index.html', 'app.js', 'config.js', 'manifest.webmanifest', 'jolly-icon-192.png', 'jolly-icon-512.png', 'jolly-icon-180.png',
   'sitz1.webp', 'sitz2.webp', 'sitz3.webp', 'sitz4.webp',
   'fonts/inter-400.woff2', 'fonts/inter-500.woff2', 'fonts/inter-600.woff2', 'fonts/inter-700.woff2'];
