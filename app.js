@@ -9,7 +9,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='50';
+const APPVER='51';
 const ICPC='<svg class="ipc" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(-8 7 13)translate(-.7 0)" d="M7.4 13.4C3.4 10.8 1.6 8.5 1.6 6 1.6 4 3.1 2.4 5.1 2.4c1 0 1.9.4 2.5 1.1L6.6 6.2l1.9 1.7-1.1 5.5z"/><path transform="rotate(8 9 13)translate(.7 0)" d="M8.6 13.4c4-2.6 5.8-4.9 5.8-7.4 0-2-1.5-3.6-3.5-3.6-1 0-1.9.4-2.5 1.1L7.6 6.2l1.9 1.7z"/></svg>';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
 let db=null,games=[],local=false,loaded=false,blocks=[],rev=0;
@@ -544,8 +544,10 @@ function funFacts(list,extra){
     if(tp)F.push({l:'Wendepunkt',v:'+'+Math.round(tp.v*100)+'\u202f%',d:tp.p+' · '+D(tp.g),g:tp.g,k:tp.k,i:tp.i});
     if(uw)F.push({l:'Außenseitersieg',v:Math.max(1,Math.round(uw.v*100))+'\u202f%',d:uw.p+' · '+D(uw.g),g:uw.g,k:uw.k,i:uw.i});}
   {const B=blownStats(list);
-    if(B.lead&&B.lead.v>0)F.push({l:'Verspielt',v:'+'+B.lead.v+' Pkt.',d:B.lead.p+' · '+D(B.lead.g),g:B.lead.g});
-    if(B.near)F.push({l:'Knapp verloren',v:B.near.v+' Pkt.',d:B.near.p+' · '+D(B.near.g),g:B.near.g});}
+    if(B.lead&&B.lead.v>0)F.push({l:'Verspielt',v:'+'+B.lead.v+' Pkt.',d:B.lead.p+' · '+D(B.lead.g),g:B.lead.g});}
+  {let b=null;for(const g of list){if(g.sammel)continue;const t=g.players.map(()=>0);let cur=-1,c=0;
+      g.rounds.forEach((rd,k)=>{if(g.kor.includes(k))return;rd.forEach((v,i)=>t[i]+=v);const mx=Math.max(...t),w=t.indexOf(mx)===t.lastIndexOf(mx)?t.indexOf(mx):-1;c=w<0?0:w===cur?c+1:1;cur=w;if(c&&(!b||c>b.v))b={v:c,p:g.players[w],g,k,i:w}});}
+    if(b)F.push({l:'Längste Führung',v:b.v+' Runden',d:b.p+' · '+D(b.g),g:b.g,k:b.k,i:b.i});}
   {const cnt=f=>{const o={};for(const g of list)f(g,o);const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);return e[0]&&e[0][1]>0?{p:e.filter(x=>x[1]===e[0][1]).map(x=>x[0]).join(' & '),v:e[0][1]}:null};
     const zk=cnt((g,o)=>g.zu.forEach(v=>{if(v>=0)o[g.players[v]]=(o[g.players[v]]||0)+1}));if(zk)F.push({l:'Zudreh-König',v:zk.v+'×',d:zk.p});
     const hk=cnt((g,o)=>g.hg.forEach(v=>{if(v>=0)o[g.players[v]]=(o[g.players[v]]||0)+1}));if(hk)F.push({l:'Handglatten',v:hk.v+'×',d:hk.p});
@@ -573,7 +575,7 @@ function funFacts(list,extra){
     const bs=Object.values(seat).filter(x=>x.g>=5).sort((x,y)=>y.w/y.g-x.w/x.g||y.w-x.w)[0];if(bs)F.push({l:'Bester Sitzplatz',v:bs.p+' Platz '+seatNo(bs.i),d:Math.round(bs.w/bs.g*100)+' % Siege'});}
   return F;
 }
-const FG=[['Rekorde',['Beste Runde','Schlimmste Runde','Aufholjagd','Wendepunkt','Außenseitersieg','Klarster Sieg','Starker Lauf','Tiefster Endstand']],['Spiele',['Zeit am Spieltisch','Knappster Sieg','Schnellstes Spiel','Längstes Spiel','Führungswechsel','Verspielt','Knapp verloren','Dichtestes Feld']],['Serien und Sitzplätze',['Siegesserie','Pechsträhne','Gewinnt oft hinter','Verliert oft hinter','Ohne Niederlage','Ohne Sieg','Ohne Minus','Bester Sitzplatz']],['Karten und Minus',[]]];
+const FG=[['Rekorde',['Beste Runde','Schlimmste Runde','Aufholjagd','Wendepunkt','Außenseitersieg','Klarster Sieg','Starker Lauf','Tiefster Endstand']],['Spiele',['Zeit am Spieltisch','Knappster Sieg','Schnellstes Spiel','Längstes Spiel','Führungswechsel','Verspielt','Längste Führung','Dichtestes Feld']],['Serien und Sitzplätze',['Siegesserie','Pechsträhne','Gewinnt oft hinter','Verliert oft hinter','Ohne Niederlage','Ohne Sieg','Ohne Minus','Bester Sitzplatz']],['Karten und Minus',[]]];
 function factsHtml(FF,grp){if(!FF.length)return '';
   const one=f=>{const m=String(f.d).match(/^([^·]+?)( · |$)/),ns=m&&m[1].split(' & '),nm=ns&&ns.every(n=>FIXCOL[n])?ns.map(n=>`<span class="fn" style="color:${FIXCOL[n]}">${esc(n)}</span>`).join(' & ')+esc(String(f.d).slice(m[1].length)):esc(f.d);
     const inner=`<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${nm}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go" aria-hidden="true">›</span></button>`:`<div>${inner}</div>`};
@@ -680,15 +682,14 @@ const placeHeat=rows=>{const M=Object.fromEntries(rows.filter(r=>r.s).map(r=>[r.
 const legendX=items=>`<div class="legend">${items.map(([c,l])=>`<span><i style="background:${c}"></i>${esc(l)}</span>`).join('')}</div>`;
 // Verspielte Spiele: Laufstände nach jeder Runde
 // Verspielt: schon fast am Ziel und in Führung (bzw. ganz knapp dran) und trotzdem nicht gewonnen
-function blownStats(list){const lim=950,per={},items=[];let near=null,lead=null;
+function blownStats(list){const lim=950,per={},items=[];let lead=null;
   for(const g of list){if(g.sammel)continue;const r=result(g),n=g.players.length,run=g.players.map(()=>0),hiU=g.players.map(()=>-Infinity),ld=g.players.map(()=>-Infinity),ledHi=g.players.map(()=>false);
     g.rounds.forEach(rd=>{rd.forEach((v,i)=>run[i]+=v);run.forEach((v,i)=>{if(v<g.target)hiU[i]=Math.max(hiU[i],v);const oth=Math.max(...run.filter((_,q)=>q!==i));ld[i]=Math.max(ld[i],v-oth);if(v>=Math.min(lim,g.target*.95)&&v>oth)ledHi[i]=true;});});
     g.players.forEach((p,i)=>{if(r.win.includes(p))return;const lost=r.lose.includes(p);
       if(ledHi[i]){const x=per[p]||(per[p]={mid:0,lost:0});lost?x.lost++:x.mid++;items.push({g,p,i,v:Math.max(hiU[i],...g.rounds.map((_,k)=>g.rounds.slice(0,k+1).reduce((t,rd)=>t+rd[i],0))),lost,end:totals(g)[i],pl:places(g)[i]});}
-      if(lost&&ledHi[i]&&isFinite(hiU[i])&&(!near||hiU[i]>near.v))near={v:hiU[i],p,g,lost};
       if(n>1&&(!lead||ld[i]>lead.v))lead={v:ld[i],p,g,lost};});}
   items.sort((a,b)=>b.g.date.localeCompare(a.g.date)||b.g.created-a.g.created);
-  return {lim,per,near,lead,items}}
+  return {lim,per,lead,items}}
 // Siegquote im Verlauf: kleine Diagramme pro Person
 function trendCard(list,names){
   const seqs={};names.forEach(n=>seqs[n]=[]);
