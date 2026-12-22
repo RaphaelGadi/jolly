@@ -9,7 +9,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='44';
+const APPVER='45';
 const ICPC='<svg class="ipc" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(-8 7 13)translate(-.7 0)" d="M7.4 13.4C3.4 10.8 1.6 8.5 1.6 6 1.6 4 3.1 2.4 5.1 2.4c1 0 1.9.4 2.5 1.1L6.6 6.2l1.9 1.7-1.1 5.5z"/><path transform="rotate(8 9 13)translate(.7 0)" d="M8.6 13.4c4-2.6 5.8-4.9 5.8-7.4 0-2-1.5-3.6-3.5-3.6-1 0-1.9.4-2.5 1.1L7.6 6.2l1.9 1.7z"/></svg>';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
 (()=>{const st=document.createElement('style');st.textContent="@keyframes wowbg{from{opacity:0}}\n@keyframes wowpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}\n#endp{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:20px;background:rgba(10,30,20,.55);backdrop-filter:blur(3px);cursor:pointer;animation:wowbg .25s ease-out}\n#endp canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#endp .endc{position:relative;width:min(520px,100%);box-sizing:border-box;text-align:center;background:var(--card);border-radius:22px;padding:24px 20px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:wowpop .6s cubic-bezier(.2,1.6,.4,1)}\n#endp .emo{font-size:clamp(40px,11vw,60px);line-height:1.1}\n#endp .endw b{display:block;font:400 clamp(28px,7vw,44px)/1.1 \"Archivo Black\",sans-serif;color:#1f8a5f;margin-top:6px;overflow-wrap:anywhere}\n#endp .endw span,#endp .endl span{display:block;color:var(--mute);font-size:15px;margin-top:4px}\n#endp .endm{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin:16px 0 4px;font-size:15px;color:var(--mute)}\n#endp .endl{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}\n#endp .endl .emo{font-size:clamp(28px,8vw,40px);animation:endsad 2.4s ease-in-out infinite}\n#endp .endl b{display:block;font:700 clamp(19px,5vw,24px) Inter,sans-serif;color:var(--red);margin-top:4px}\n#endp small{display:block;margin-top:14px;color:var(--mute);font-size:13px}\n#endp .endtie{margin:12px 0 0;font-weight:600;color:#7a5a00;background:#fff4d6;border-radius:10px;padding:8px}\n@keyframes endsad{0%,100%{transform:translateY(0)}50%{transform:translateY(4px) rotate(-4deg)}}\n@media(prefers-reduced-motion:reduce){#endp,#endp .endc,#endp .endl .emo{animation:none}}\n"+"#endp .endc{width:min(540px,100%);padding:22px 18px 16px;overflow:hidden}\n#endp .endw{position:relative;margin:-22px -18px 0;padding:18px 16px 16px;background:radial-gradient(120% 90% at 50% 0%,#fff6d1 0%,#ffe08a 55%,#f5c242 100%);color:#3d2c00}\n#endp .crown{font-size:clamp(46px,13vw,68px);line-height:1;animation:endbounce 1.1s cubic-bezier(.3,1.6,.5,1) infinite alternate}\n#endp .wname{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}\n#endp .wname b{font:400 clamp(34px,9vw,54px)/1 \"Archivo Black\",sans-serif;color:#1d5f3c;text-shadow:0 2px 0 #fff8dc;animation:endglow 1.6s ease-in-out infinite}\n#endp .wpts{font:700 15px Inter,sans-serif;color:#6b5000}\n#endp .wlab{font:800 13px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a6400;margin-top:6px}\n#endp .quote{margin:8px auto 0;max-width:30ch;font:italic 700 clamp(17px,4.6vw,21px)/1.3 Inter,sans-serif}\n#endp .endw .quote{color:#3d2c00}\n#endp .endm{margin:14px 0 2px}\n#endp .endl{position:relative;margin:14px -18px 0;padding:56px 16px 16px;border-top:0;background:linear-gradient(#e9eef2,#d7dfe6);color:#2f3a44;overflow:hidden}\n#endp .cloud{position:absolute;left:50%;top:4px;width:120px;height:60px;transform:translateX(-50%)}\n#endp .cloud .cl{display:block;font-size:40px;line-height:1;text-align:center;filter:grayscale(.6)}\n#endp .drop{position:absolute;top:30px;width:2px;height:10px;border-radius:2px;background:#5b88b5;opacity:.8;animation:endrain .9s linear infinite}\n#endp .lname{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}\n#endp .lname b{font:800 clamp(22px,6vw,30px) Inter,sans-serif;color:#b3121f;animation:endsad 2.4s ease-in-out infinite;display:inline-block}\n#endp .lname span{font-size:14px;color:#55626e}\n#endp .endl .quote{color:#2f3a44}\n@keyframes endbounce{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-8px) rotate(6deg) scale(1.08)}}\n@keyframes endglow{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}\n@keyframes endrain{from{transform:translateY(0);opacity:.85}to{transform:translateY(34px);opacity:0}}\n@media(prefers-reduced-motion:reduce){#endp .crown,#endp .wname b,#endp .drop,#endp .lname b{animation:none}}\n"+"#endp .endc{animation:endslam .75s cubic-bezier(.2,1.45,.35,1) both}\n#endp .flash{position:fixed;inset:0;background:#fff;pointer-events:none;animation:endflash .7s ease-out forwards}\n#endp .endw::after{content:\"\";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 48%,transparent 66%);background-size:250% 100%;animation:endshine 2.4s ease-in-out .8s infinite;pointer-events:none}\n#endp .wname b{animation:none}\n#endp .wname b .lt{display:inline-block;animation:ltpop .6s cubic-bezier(.2,1.8,.4,1) both,ltwave 1.6s ease-in-out 1.4s infinite}\n#endp .endl{animation:endshake .7s ease-in-out 1.6s both}\n#endp .tears{position:absolute;inset:0;pointer-events:none;overflow:hidden}\n#endp .tears span{position:absolute;top:-30px;font-size:22px;opacity:0;animation:tearfall 2.6s ease-in infinite}\n#endp .endl>*:not(.tears){position:relative;z-index:1}\n@keyframes endslam{0%{transform:scale(2.3) rotate(-10deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}\n@keyframes endflash{from{opacity:.85}to{opacity:0;visibility:hidden}}\n@keyframes endshine{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}\n@keyframes ltpop{0%{transform:translateY(-70px) scale(.2) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}\n@keyframes ltwave{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px) rotate(-4deg)}50%{transform:translateY(0)}}\n@keyframes endshake{0%,100%{transform:none}15%{transform:translateX(-10px) rotate(-1.5deg)}30%{transform:translateX(9px) rotate(1.5deg)}45%{transform:translateX(-7px)}60%{transform:translateX(5px)}75%{transform:translateX(-3px)}}\n@keyframes tearfall{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.9}100%{transform:translateY(170px) rotate(25deg);opacity:0}}\n@media(prefers-reduced-motion:reduce){#endp .endc,#endp .flash,#endp .endw::after,#endp .wname b .lt,#endp .endl,#endp .tears span{animation:none}#endp .flash{display:none}#endp .tears{display:none}}\n"+"#endp .wname b .lt{font:inherit;color:inherit;margin:0;display:inline-block}\n";document.head.append(st)})();
@@ -390,9 +390,9 @@ function endCard(list){const L=[],G=[];for(const g of list){if((g.target||1000)!
   const lb=['<0','0+','200+','400+','600+','800+'],lc=lb.map(()=>0);L.forEach(v=>lc[v<0?0:Math.min(5,1+Math.floor(v/200))]++);
   const gb=['≤25','≤50','≤100','≤200','>200'],gc=gb.map(()=>0);G.forEach(v=>gc[v<=25?0:v<=50?1:v<=100?2:v<=200?3:4]++);
   const pc=(c,i)=>Math.round(c[i]/L.length*100)+' % · '+c[i]+' Spiele';
-  return `<section class="card"><h2>Endstand</h2><div class="kpis"><div class="kpi"><b>${av(L)}</b><span class="mute">Ø Letzter</span></div><div class="kpi"><b>${av(G)}</b><span class="mute">Ø Abstand 1.–2.</span></div></div>
-  <div class="endg"><div><p class="sub">Punkte des Letzten</p>${fig('bar',{labels:true,keep:true,cats:lb,series:[{n:'Spiele',c:'#d98a8f',v:lc}],lw:42,tipT:i=>pc(lc,i)})}</div>
-  <div><p class="sub">Abstand Sieger zu Platz 2</p>${fig('bar',{labels:true,keep:true,cats:gb,series:[{n:'Spiele',c:'#6fae8d',v:gc}],tipT:i=>pc(gc,i)})}</div></div></section>`}
+  return `<section class="card"><h2>Endstand</h2>
+  <div class="endg"><div><div class="kpi"><b>${av(L)}</b><span class="mute">Ø Letzter</span></div><p class="sub">Punkte des Letzten</p>${fig('bar',{labels:true,keep:true,cats:lb,series:[{n:'Spiele',c:'#d98a8f',v:lc}],lw:42,tipT:i=>pc(lc,i)})}</div>
+  <div><div class="kpi"><b>${av(G)}</b><span class="mute">Ø Abstand 1.–2.</span></div><p class="sub">Abstand Sieger zu Platz 2</p>${fig('bar',{labels:true,keep:true,cats:gb,series:[{n:'Spiele',c:'#6fae8d',v:gc}],tipT:i=>pc(gc,i)})}</div></div></section>`}
 // Wendepunkt: Verlauf der Siegchance, big = Vollbild
 function turnFig(g,big){const S=chanceSeries(g);if(!S)return '';const {C,bk,bj,bd}=S,n=g.players.length,f=big?13:11,sw=big?1.6:1;
   const W=Math.round(big?Math.max(300,innerWidth-64):Math.max(300,Math.min(1100,innerWidth-70))),H=big?Math.max(200,innerHeight-170):96,L=big?44:36,Rr=8,T=8,B=big?22:16,x=k=>L+(W-L-Rr)*k/(C.length-1),y=v=>T+(H-T-B)*(1-v);
@@ -517,8 +517,6 @@ function funFacts(list,extra){
   const bw=prs.slice().sort((a,b)=>b.w/b.g-a.w/a.g||b.w-a.w)[0],bl=prs.slice().sort((a,b)=>b.l/b.g-a.l/a.g||b.l-a.l)[0];
   const ng=list.length+(extra||0),dm=list.map(gameDur).filter(v=>v!=null),hrs=(dm.reduce((s,v)=>s+v,0)+(ng-dm.length)*75)/60;
   F.push({l:'Zeit am Spieltisch',v:'≈ '+Math.round(hrs)+' Std.',d:dm.length?`${dm.length} gemessen, Rest geschätzt`:ng+' Spiele à 60–90 Min.'});
-  if(dm.length>=3){const gd=list.filter(g=>gameDur(g)!=null),mx=gd.reduce((b,g)=>gameDur(g)>gameDur(b)?g:b),mn=gd.reduce((b,g)=>gameDur(g)<gameDur(b)?g:b);
-    F.push({l:'Ø Spieldauer',v:fmtDur(dm.reduce((s,v)=>s+v,0)/dm.length),d:`kürzestes ${fmtDur(gameDur(mn))} · längstes ${fmtDur(gameDur(mx))}`});}
   F.push({l:'Beste Runde',v:'+'+hi.v,d:hi.p+' · '+D(hi.g),g:hi.g,k:hi.k,i:hi.i});
   F.push({l:'Schlimmste Runde',v:'−'+Math.abs(lo.v),d:lo.p+' · '+D(lo.g),g:lo.g,k:lo.k,i:lo.i});
   F.push({l:'Längste Siegesserie',v:ws.v+' Siege',d:ws.p});
@@ -547,7 +545,13 @@ function funFacts(list,extra){
     const pk=cnt((g,o)=>(g.pech||[]).forEach(a=>{if(a)a.forEach((v,i)=>{if(v)o[g.players[i]]=(o[g.players[i]]||0)+1})}));if(pk)F.push({l:'Pechvogel',v:pk.v+'×',d:pk.p+' · keine Chance'});}
   return F;
 }
-function factsHtml(FF){return FF.length?`<div class="facts">${FF.map(f=>{const inner=`<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${esc(f.d)}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go" aria-hidden="true">›</span></button>`:`<div>${inner}</div>`}).join('')}</div>`:''}
+const FG=[['Rekorde',['Beste Runde','Schlimmste Runde','Größte Aufholjagd','Größter Wendepunkt','Unwahrscheinlichster Sieg']],['Spiele',['Zeit am Spieltisch','Knappster Sieg','Schnellstes Spiel','Längstes Spiel','Größter verspielter Vorsprung','So knapp und doch verloren']],['Serien und Sitzplätze',['Längste Siegesserie','Längste Pechsträhne','Gewinnt oft hinter','Verliert oft hinter']],['Karten und Minus',[]]];
+function factsHtml(FF,grp){if(!FF.length)return '';
+  const one=f=>{const m=String(f.d).match(/^([^·]+?)( · |$)/),nm=m&&m[1].split(' & ').every(n=>FIXCOL[n])?m[1].split(' & ').map(n=>`<span class="kzd2" style="background:${FIXCOL[n]}"></span>${esc(n)}`).join(' & ')+esc(String(f.d).slice(m[1].length)):esc(f.d);
+    const inner=`<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${nm}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go" aria-hidden="true">›</span></button>`:`<div>${inner}</div>`};
+  if(!grp)return `<div class="facts">${FF.map(one).join('')}</div>`;
+  const gi=f=>{const k=FG.findIndex(g=>g[1].includes(f.l));return k<0?FG.length-1:k};
+  return FG.map((g,k)=>{const a=FF.filter(f=>gi(f)===k);return a.length?`<h3 class="fgh">${g[0]}</h3><div class="facts">${a.map(one).join('')}</div>`:''}).join('')}
 const catOf=(g,i)=>{const pl=places(g),n=g.players.length;return pl[i]===n&&n>1?3:Math.min(pl[i],3)-1};
 const CN=['Gewonnen','Platz 2','Platz 3','Verloren'];
 function formOf(name,k){return games.filter(g=>g.status==='done'&&g.rounds.length&&g.players.includes(name)).sort(byDate).slice(-k).map(g=>({g,c:catOf(g,g.players.indexOf(name))}))}
@@ -651,7 +655,7 @@ function blownStats(list){const lim=950,per={},items=[];let near=null,lead=null;
   for(const g of list){if(g.sammel)continue;const r=result(g),n=g.players.length,run=g.players.map(()=>0),hiU=g.players.map(()=>-Infinity),ld=g.players.map(()=>-Infinity),ledHi=g.players.map(()=>false);
     g.rounds.forEach(rd=>{rd.forEach((v,i)=>run[i]+=v);run.forEach((v,i)=>{if(v<g.target)hiU[i]=Math.max(hiU[i],v);const oth=Math.max(...run.filter((_,q)=>q!==i));ld[i]=Math.max(ld[i],v-oth);if(v>=Math.min(lim,g.target*.95)&&v>oth)ledHi[i]=true;});});
     g.players.forEach((p,i)=>{if(r.win.includes(p))return;const lost=r.lose.includes(p);
-      if(ledHi[i]||(lost&&hiU[i]>=Math.min(lim,g.target*.95))){const x=per[p]||(per[p]={mid:0,lost:0});lost?x.lost++:x.mid++;items.push({g,p,i,v:Math.max(hiU[i],...g.rounds.map((_,k)=>g.rounds.slice(0,k+1).reduce((t,rd)=>t+rd[i],0))),lost,end:totals(g)[i],pl:places(g)[i]});}
+      if(ledHi[i]){const x=per[p]||(per[p]={mid:0,lost:0});lost?x.lost++:x.mid++;items.push({g,p,i,v:Math.max(hiU[i],...g.rounds.map((_,k)=>g.rounds.slice(0,k+1).reduce((t,rd)=>t+rd[i],0))),lost,end:totals(g)[i],pl:places(g)[i]});}
       if(lost&&isFinite(hiU[i])&&(!near||hiU[i]>near.v))near={v:hiU[i],p,g,lost};
       if(n>1&&(!lead||ld[i]>lead.v))lead={v:ld[i],p,g,lost};});}
   items.sort((a,b)=>b.g.date.localeCompare(a.g.date)||b.g.created-a.g.created);
@@ -661,7 +665,8 @@ function trendCard(list,names){
   const seqs={};names.forEach(n=>seqs[n]=[]);
   for(const g of list){const r=result(g);g.players.forEach(p=>{if(seqs[p])seqs[p].push(r.win.includes(p)?1:0)})}
   const minLen=Math.min(...names.map(n=>seqs[n].length));if(!names.length||minLen<8)return '';
-  const win=Math.min(40,Math.max(8,Math.floor(minLen/2)));
+  const opts=[5,10,20,40].filter(w=>w<=minLen-3),auto=Math.min(40,Math.max(8,Math.floor(minLen/2)));if(!opts.length)return '';
+  const win=opts.includes(+ui.tw)?+ui.tw:opts.filter(w=>w<=auto).pop()||opts[0];
   const roll=a=>a.map((_,i)=>i<win-1?null:a.slice(i-win+1,i+1).reduce((x,y)=>x+y,0)/win).filter(v=>v!=null);
   const R={};names.forEach(n=>R[n]=roll(seqs[n]));
   const all=names.flatMap(n=>R[n]),fair=1/(list.some(g=>g.players.length===4)?4:3);
@@ -674,7 +679,7 @@ function trendCard(list,names){
       <line x1="${P}" x2="${W-P}" y1="${yf}" y2="${yf}" stroke="#b9c3be" stroke-dasharray="2 3" stroke-width=".8"/>
       <path d="${pth}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
     return `<div class="sqc"><div class="sqh"><span><span class="kzd2" style="background:${c}"></span>${esc(n)}</span><b>${Math.round(e*100)}\u202f%</b><em class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d}</em></div>${s}</div>`}).join('');
-  return `<section class="card"><h2>Siegquote im Verlauf</h2><p class="mute sub2">Letzte ${win} Spiele · Linie: ${Math.round(fair*100)} %</p><div class="sqg">${cards}</div></section>`;
+  return `<section class="card"><h2>Siegquote im Verlauf</h2><p class="mute sub2">Ø der letzten ${win} Spiele · Linie: ${Math.round(fair*100)} %</p>${seg(opts.map(w=>[w,w+' Spiele']),win,'tw')}<div class="sqg">${cards}</div></section>`;
 }
 // Führung zur Spielmitte und Aufholjagden
 function leadCard(list,names){
@@ -767,10 +772,10 @@ function renderStats(){
       if((g.pech||[]).some(a=>a&&a.some(Boolean))){o.pg++;o.pc+=g.rounds.filter((_,k)=>!g.kor.includes(k)&&isPech(g,k,i)).length;}});}
   const kzP=L.filter(s=>s.g>0).map(s=>s.n);
   const kv=(p,k)=>{const s=B0[p]||{g:0,c:[0,0,0,0]},o=KZ[p]||{};const n=s.c.reduce((a,v)=>a+v,0);
-    switch(k){case'win':return n?s.c[0]/n:null;case'pl':return n?s.c.reduce((a,v,q)=>a+v*(q+1),0)/n:null;case'neg':return o.r?o.neg/o.r:null;case'dw':return o.r?o.dw:null;case'big':return o.r?o.big:null;
+    switch(k){case'win':return n?s.c[0]/n:null;case'lose':return n?s.c[3]/n:null;case'dw':return o.r?o.dw:null;case'big':return o.r?o.big:null;
       case'as':return o.cg?o.as/o.cg:null;case'jp':return o.cg?o.jp/o.cg:null;case'jn':return o.cg?o.jn/o.cg:null;case'zu':return o.zg?o.zu/o.zg:null;case'hg':return o.zg?o.hg:null;case'pc':return o.pg?o.pc/o.pg:null;}};
   const pc=v=>Math.round(v*100)+' %',d1=v=>v.toFixed(1).replace('.',','),i0=v=>String(v);
-  const KG=[['Ergebnisse',[['Siegquote','win',1,pc],['Ø Platz','pl',-1,d1],['Minusrunden','neg',-1,pc],['Absturz','dw',-1,i0],['Höhenflug','big',1,i0]]],
+  const KG=[['Ergebnisse',[['Siegquote','win',1,pc],['Niederlagenquote','lose',-1,pc],['Absturz','dw',-1,i0],['Höhenflug','big',1,i0]]],
     ['Karten · Schnitt pro Spiel',[['Asse','as',1,d1],['Jolly +','jp',1,d1],['Jolly −','jn',-1,d1],['Zugedreht','zu',1,d1],['Handglatte','hg',1,i0],['Keine Chance','pc',-1,d1]]]];
   const kzRow=([lab,k,dir,fmt])=>{const vs=kzP.map(p=>kv(p,k));const ok=vs.filter(v=>v!=null);if(!ok.length)return '';const best=dir>0?Math.max(...ok):Math.min(...ok),same=ok.every(v=>v===ok[0]);
     return `<tr><td class="lb">${lab}</td>${vs.map(v=>`<td>${v==null?'<span class="mute">–</span>':(!same&&ok.length>1&&v===best?`<span class="bv">${fmt(v)}</span>`:fmt(v))}</td>`).join('')}</tr>`};
@@ -782,8 +787,8 @@ function renderStats(){
   const vsc=vn.length?`<section class="card"><h2>Verspielt</h2><p class="sub">Mit ${VS.lim}+ Punkten nicht gewonnen</p>${legendX([['#e8a317','nicht gewonnen'],['#d1242f','sogar verloren']])}${fig('bar',{stack:true,labels:true,keep:true,cats:vn,series:[{n:'nicht gewonnen',c:'#e8a317',v:vn.map(n=>VS.per[n].mid)},{n:'sogar verloren',c:'#d1242f',v:vn.map(n=>VS.per[n].lost)}],tipT:i=>vn[i]})}
   <details class="vsl"><summary>Alle ${VS.items.length} Spiele anzeigen</summary><div class="vsl-l">${VS.items.map(x=>`<button class="vsl-r" data-hg="${esc(x.g.id)}" data-hk="" data-hi="${x.i}"><span class="d">${esc(dd(x.g))}</span><b>${esc(x.p)}</b><span>hatte ${x.v}</span><span class="${x.lost?'rl':'rm'}">${x.lost?'Letzter':x.pl+'. Platz'} mit ${x.end}</span><i>›</i></button>`).join('')}</div></details></section>`:'';
   const mbar=c=>{const mx=Math.max(1,...c);return `<svg class="mcol" viewBox="0 0 64 34" aria-hidden="true">${c.map((v,k)=>{const h=Math.max(v?2:0,v/mx*30);return `<rect x="${k*16+2}" y="${32-h}" width="12" height="${h}" rx="${Math.min(6,h/2)}" fill="${PCX[k]}"/>`}).join('')}<line x1="0" x2="64" y1="32.5" y2="32.5" stroke="currentColor" stroke-opacity=".25"/></svg>`};
-  return yc+`<section class="card"><div class="kpis">${gamesKpi(list.length,ui.year)}<div class="kpi"><b>${rounds}</b><span class="mute">Runden</span></div><div class="kpi"><b>${(rounds/list.length).toFixed(1).replace('.',',')}</b><span class="mute">Ø Runden pro Spiel</span></div></div></section>
-  <section class="card"><h2>Fun Facts</h2>${factsHtml(FF)}</section>
+  return yc+`<section class="card">${(()=>{const dm=list.map(gameDur).filter(v=>v!=null);return `<div class="kpis${dm.length>=3?' kpis4':''}">${gamesKpi(list.length,ui.year)}<div class="kpi"><b>${rounds}</b><span class="mute">Runden</span></div><div class="kpi"><b>${(rounds/list.length).toFixed(1).replace('.',',')}</b><span class="mute">Ø Runden pro Spiel</span></div>${dm.length>=3?`<div class="kpi"><b>${fmtDur(dm.reduce((s,v)=>s+v,0)/dm.length)}</b><span class="mute">Ø Spieldauer</span></div>`:''}</div>`})()}</section>
+  <section class="card"><h2>Fun Facts</h2>${factsHtml(FF,1)}</section>
   <section class="card"><div class="ch"><h2>${esc(top)} ${head}</h2>${seg([[0,'Siege'],[1,'Platz 2'],[2,'Platz 3'],[3,'Niederlagen']],M,'metric')}</div>${lc}</section>
   <section class="card"><h2>Platzierungen</h2>${LEG}
   ${fig('bar',{labels:true,keep:true,cats:L.map(s=>s.n),series:[0,1,2,3].map(k=>({n:['Gewonnen','Platz 2','Platz 3','Verloren'][k],c:PCX[k],v:L.map(s=>s.c[k])})),tipT:i=>L[i].n+' · '+L[i].g+' Spiele'})}
@@ -893,7 +898,7 @@ $('#app').addEventListener('click',e=>{
   else if(d.hgl!=null){const gid=b.closest('[data-g]').dataset.g,k=+d.hgl;ui.hg[gid]=ui.hg[gid]===k?-1:k;ui.zu[gid]=ui.hg[gid]===k?k:-1;render();}
   else if(d.pech!=null){const gid=b.closest('[data-g]').dataset.g,k=+d.pech,o=ui.pech[gid]||(ui.pech[gid]={});o[k]=!o[k];render();}
   else if(d.zu!=null){const gid=b.closest('[data-g]').dataset.g,k=+d.zu;if(ui.hg[gid]>=0)return;ui.zu[gid]=ui.zu[gid]===k?-1:k;render();}
-  else if(d.sst){ui.sst=d.sst;render();}
+  else if(d.sst){ui.sst=d.sst;render();}else if(d.tw){ui.tw=d.tw;render();}
   else if(d.nba!=null){ui.nbA=d.nba;if(ui.nbB===d.nba)ui.nbB=null;render();}
   else if(d.nbb!=null){ui.nbB=d.nbb;if(ui.nbA===d.nbb)ui.nbA=null;render();}
   else if(d.nbsw!=null){const x=document.querySelector('[data-nba].on'),y=document.querySelector('[data-nbb].on');if(x&&y){ui.nbA=y.dataset.nbb;ui.nbB=x.dataset.nba;}render();}
