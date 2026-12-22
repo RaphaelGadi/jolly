@@ -9,7 +9,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='49';
+const APPVER='50';
 const ICPC='<svg class="ipc" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(-8 7 13)translate(-.7 0)" d="M7.4 13.4C3.4 10.8 1.6 8.5 1.6 6 1.6 4 3.1 2.4 5.1 2.4c1 0 1.9.4 2.5 1.1L6.6 6.2l1.9 1.7-1.1 5.5z"/><path transform="rotate(8 9 13)translate(.7 0)" d="M8.6 13.4c4-2.6 5.8-4.9 5.8-7.4 0-2-1.5-3.6-3.5-3.6-1 0-1.9.4-2.5 1.1L7.6 6.2l1.9 1.7z"/></svg>';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
 let db=null,games=[],local=false,loaded=false,blocks=[],rev=0;
@@ -506,7 +506,7 @@ function nbCard(list,names){
 }
 function funFacts(list,extra){
   if(!list.length)return [];
-  const F=[],D=dd;
+  const F=[],D=g=>g.nodate?g.date.slice(0,4):dd(g);
   let hi={v:-1e9},lo={v:1e9},neg={v:0},close={v:1e9},big={v:-1},comeback={v:0},fast={v:1e9},slow={v:0};
   for(const g of list){const t=totals(g),srt=t.slice().sort((a,b)=>b-a),r=result(g),nr=nRounds(g);
     g.rounds.forEach((rd,k)=>{if(g.kor.includes(k)||isSam(g,k))return;rd.forEach((v,i)=>{if(v>hi.v)hi={v,p:g.players[i],g,k,i};if(v<lo.v)lo={v,p:g.players[i],g,k,i};});});
@@ -527,35 +527,53 @@ function funFacts(list,extra){
   F.push({l:'Zeit am Spieltisch',v:'≈ '+Math.round(hrs)+' Std.',d:''});
   F.push({l:'Beste Runde',v:'+'+hi.v,d:hi.p+' · '+D(hi.g),g:hi.g,k:hi.k,i:hi.i});
   F.push({l:'Schlimmste Runde',v:'−'+Math.abs(lo.v),d:lo.p+' · '+D(lo.g),g:lo.g,k:lo.k,i:lo.i});
-  F.push({l:'Längste Siegesserie',v:ws.v+' Siege',d:ws.p});
-  F.push({l:'Längste Pechsträhne',v:ls.v+' Niederlagen',d:ls.p});
+  F.push({l:'Siegesserie',v:ws.v+' Siege',d:ws.p});
+  F.push({l:'Pechsträhne',v:ls.v+' Spiele',d:ls.p});
   if(bw)F.push({l:'Gewinnt oft hinter',v:bw.x+' hinter '+bw.y,d:Math.round(bw.w/bw.g*100)+' % Siege'});
   if(bl)F.push({l:'Verliert oft hinter',v:bl.x+' hinter '+bl.y,d:Math.round(bl.l/bl.g*100)+' % Niederlagen'});
-  {const jmc={};for(const g of list)g.rounds.forEach((_,k)=>g.players.forEach((p,i)=>{const v=jMinus(g,k,i);if(v)jmc[p]=(jmc[p]||0)+v;}));const top=Object.entries(jmc).sort((a,b)=>b[1]-a[1])[0];if(top)F.push({l:'Meiste Jolly im Minus',v:top[1]+'×',d:top[0]});}
-  F.push({l:'Größte Aufholjagd',v:comeback.v+' Pkt.',d:comeback.p+' · '+D(comeback.g),g:comeback.g,k:comeback.k,i:comeback.i});
-  {let b=null;for(const g of list){const c=leadChanges(g);if(!b||c>b.v)b={v:c,g}}if(b&&b.v>0)F.push({l:'Meiste Führungswechsel',v:b.v+'×',d:D(b.g),g:b.g});}
+  {const jmc={};for(const g of list)g.rounds.forEach((_,k)=>g.players.forEach((p,i)=>{const v=jMinus(g,k,i);if(v)jmc[p]=(jmc[p]||0)+v;}));const top=Object.entries(jmc).sort((a,b)=>b[1]-a[1])[0];if(top)F.push({l:'Jolly im Minus',v:top[1]+'×',d:top[0]});}
+  F.push({l:'Aufholjagd',v:comeback.v+' Pkt.',d:comeback.p+' · '+D(comeback.g),g:comeback.g,k:comeback.k,i:comeback.i});
+  {let b=null;for(const g of list){const c=leadChanges(g);if(!b||c>b.v)b={v:c,g}}if(b&&b.v>0)F.push({l:'Führungswechsel',v:b.v+'×',d:D(b.g),g:b.g});}
   F.push({l:'Knappster Sieg',v:close.v+' Pkt.',d:close.p+' · '+D(close.g),g:close.g});
   F.push({l:'Schnellstes Spiel',v:fast.v+' Runden',d:fast.p+' · '+D(fast.g),g:fast.g});
   F.push({l:'Längstes Spiel',v:slow.v+' Runden',d:D(slow.g),g:slow.g});
-  F.push({l:'Meiste Minusrunden',v:neg.v+'×',d:neg.p+' · '+D(neg.g),g:neg.g});
+  F.push({l:'Minusrunden',v:neg.v+'×',d:neg.p+' · '+D(neg.g),g:neg.g});
   {let tp=null,uw=null;for(const g of list){const S=chanceSeries(g);if(!S)continue;const {C,R,bk,bj,bd}=S;
       if(bd>0&&(!tp||bd>tp.v))tp={v:bd,p:g.players[bj],g,k:R[bk-1][1],i:bj};
       const w=result(g).win;if(w.length===1){const j=g.players.indexOf(w[0]);for(let k=1;k<C.length-1;k++)if(!uw||C[k][j]<uw.v)uw={v:C[k][j],p:w[0],g,k:R[k-1][1],i:j,r:k}}}
-    if(tp)F.push({l:'Größter Wendepunkt',v:'+'+Math.round(tp.v*100)+'\u202f%',d:tp.p+' · '+D(tp.g),g:tp.g,k:tp.k,i:tp.i});
+    if(tp)F.push({l:'Wendepunkt',v:'+'+Math.round(tp.v*100)+'\u202f%',d:tp.p+' · '+D(tp.g),g:tp.g,k:tp.k,i:tp.i});
     if(uw)F.push({l:'Außenseitersieg',v:Math.max(1,Math.round(uw.v*100))+'\u202f%',d:uw.p+' · '+D(uw.g),g:uw.g,k:uw.k,i:uw.i});}
   {const B=blownStats(list);
-    if(B.lead&&B.lead.v>0)F.push({l:'Verspielter Vorsprung',v:'+'+B.lead.v+' Pkt.',d:B.lead.p+' · '+D(B.lead.g),g:B.lead.g});
-    if(B.near&&B.near.v>=800)F.push({l:'Knapp verloren',v:B.near.v+' Pkt.',d:B.near.p+' · '+D(B.near.g),g:B.near.g});}
+    if(B.lead&&B.lead.v>0)F.push({l:'Verspielt',v:'+'+B.lead.v+' Pkt.',d:B.lead.p+' · '+D(B.lead.g),g:B.lead.g});
+    if(B.near)F.push({l:'Knapp verloren',v:B.near.v+' Pkt.',d:B.near.p+' · '+D(B.near.g),g:B.near.g});}
   {const cnt=f=>{const o={};for(const g of list)f(g,o);const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);return e[0]&&e[0][1]>0?{p:e.filter(x=>x[1]===e[0][1]).map(x=>x[0]).join(' & '),v:e[0][1]}:null};
     const zk=cnt((g,o)=>g.zu.forEach(v=>{if(v>=0)o[g.players[v]]=(o[g.players[v]]||0)+1}));if(zk)F.push({l:'Zudreh-König',v:zk.v+'×',d:zk.p});
-    const hk=cnt((g,o)=>g.hg.forEach(v=>{if(v>=0)o[g.players[v]]=(o[g.players[v]]||0)+1}));if(hk)F.push({l:'Meiste Handglatten',v:hk.v+'×',d:hk.p});
+    const hk=cnt((g,o)=>g.hg.forEach(v=>{if(v>=0)o[g.players[v]]=(o[g.players[v]]||0)+1}));if(hk)F.push({l:'Handglatten',v:hk.v+'×',d:hk.p});
     const jk=cnt((g,o)=>g.rounds.forEach((_,k)=>g.players.forEach((p,i)=>{const v=jPlus(g,k,i);if(v)o[p]=(o[p]||0)+v})));if(jk)F.push({l:'Jolly-Sammler',v:jk.v+'×',d:jk.p});
     const dk=cnt((g,o)=>g.rounds.forEach((rd,k)=>{if(g.kor.includes(k)||isSam(g,k))return;rd.forEach((v,i)=>{if(v<=-100&&!isPech(g,k,i))o[g.players[i]]=(o[g.players[i]]||0)+1})}));if(dk)F.push({l:'Absturz-König',v:dk.v+'×',d:dk.p});
     const hf=cnt((g,o)=>g.rounds.forEach((rd,k)=>{if(g.kor.includes(k)||isSam(g,k))return;rd.forEach((v,i)=>{if(v>=200)o[g.players[i]]=(o[g.players[i]]||0)+1})}));if(hf)F.push({l:'Höhenflug-König',v:hf.v+'×',d:hf.p});
     const pk=cnt((g,o)=>(g.pech||[]).forEach(a=>{if(a)a.forEach((v,i)=>{if(v)o[g.players[i]]=(o[g.players[i]]||0)+1})}));if(pk)F.push({l:'Pechvogel',v:pk.v+'×',d:pk.p+' · keine Chance'});}
+  {let cl=null,low=null,tight=null,run=null;const nm={},seat={};
+    for(const g of list){const t=totals(g),srt=t.slice().sort((x,y)=>y-x),r=result(g),mn=srt[srt.length-1];
+      if(srt.length>1){const lead=srt[0]-srt[1],span=srt[0]-mn;if(!cl||lead>cl.v)cl={v:lead,p:r.win.join(' & '),g};if(!tight||span<tight.v)tight={v:span,g};}
+      if(!low||mn<low.v)low={v:mn,p:r.lose.join(' & '),g};
+      g.players.forEach((p,i)=>{const last=[],o=nm[p]||(nm[p]={cur:0});
+        g.rounds.forEach((rd,k)=>{if(g.kor.includes(k)||isSam(g,k))return;last.push(rd[i]);if(last.length>3)last.shift();const s=last.reduce((x,y)=>x+y,0);
+          if(last.length===3&&(!run||s>run.v))run={v:s,p,g,k,i};
+          if(!isPech(g,k,i)){o.cur=rd[i]<0?0:o.cur+1;if(o.cur>(o.best||0))o.best=o.cur;}});
+        if(g.players.length===4){const x=seat[p+'|'+i]||(seat[p+'|'+i]={p,i,g:0,w:0});x.g++;if(r.win.includes(p))x.w++;}});}
+    if(cl)F.push({l:'Klarster Sieg',v:cl.v+' Pkt.',d:cl.p+' · '+D(cl.g),g:cl.g});
+    if(run)F.push({l:'Starker Lauf',v:(run.v<0?'−':'+')+Math.abs(run.v),d:run.p+' · '+D(run.g),g:run.g,k:run.k,i:run.i});
+    if(low)F.push({l:'Tiefster Endstand',v:String(low.v).replace('-','−'),d:low.p+' · '+D(low.g),g:low.g});
+    if(tight)F.push({l:'Dichtestes Feld',v:tight.v+' Pkt.',d:D(tight.g),g:tight.g});
+    const nl=ser(g=>{const l=result(g).lose;return g.players.filter(p=>!l.includes(p))}),nw=ser(g=>{const w=result(g).win;return g.players.filter(p=>!w.includes(p))});
+    if(nl.v)F.push({l:'Ohne Niederlage',v:nl.v+' Spiele',d:nl.p});
+    if(nw.v)F.push({l:'Ohne Sieg',v:nw.v+' Spiele',d:nw.p});
+    const om=Object.entries(nm).filter(e=>e[1].best).sort((x,y)=>y[1].best-x[1].best)[0];if(om)F.push({l:'Ohne Minus',v:om[1].best+' Runden',d:om[0]});
+    const bs=Object.values(seat).filter(x=>x.g>=5).sort((x,y)=>y.w/y.g-x.w/x.g||y.w-x.w)[0];if(bs)F.push({l:'Bester Sitzplatz',v:bs.p+' Platz '+seatNo(bs.i),d:Math.round(bs.w/bs.g*100)+' % Siege'});}
   return F;
 }
-const FG=[['Rekorde',['Beste Runde','Schlimmste Runde','Größte Aufholjagd','Größter Wendepunkt','Außenseitersieg']],['Spiele',['Zeit am Spieltisch','Knappster Sieg','Schnellstes Spiel','Längstes Spiel','Meiste Führungswechsel','Verspielter Vorsprung','Knapp verloren']],['Serien und Sitzplätze',['Längste Siegesserie','Längste Pechsträhne','Gewinnt oft hinter','Verliert oft hinter']],['Karten und Minus',[]]];
+const FG=[['Rekorde',['Beste Runde','Schlimmste Runde','Aufholjagd','Wendepunkt','Außenseitersieg','Klarster Sieg','Starker Lauf','Tiefster Endstand']],['Spiele',['Zeit am Spieltisch','Knappster Sieg','Schnellstes Spiel','Längstes Spiel','Führungswechsel','Verspielt','Knapp verloren','Dichtestes Feld']],['Serien und Sitzplätze',['Siegesserie','Pechsträhne','Gewinnt oft hinter','Verliert oft hinter','Ohne Niederlage','Ohne Sieg','Ohne Minus','Bester Sitzplatz']],['Karten und Minus',[]]];
 function factsHtml(FF,grp){if(!FF.length)return '';
   const one=f=>{const m=String(f.d).match(/^([^·]+?)( · |$)/),ns=m&&m[1].split(' & '),nm=ns&&ns.every(n=>FIXCOL[n])?ns.map(n=>`<span class="fn" style="color:${FIXCOL[n]}">${esc(n)}</span>`).join(' & ')+esc(String(f.d).slice(m[1].length)):esc(f.d);
     const inner=`<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${nm}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go" aria-hidden="true">›</span></button>`:`<div>${inner}</div>`};
