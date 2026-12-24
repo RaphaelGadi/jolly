@@ -9,7 +9,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='51';
+const APPVER='52';
 const ICPC='<svg class="ipc" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(-8 7 13)translate(-.7 0)" d="M7.4 13.4C3.4 10.8 1.6 8.5 1.6 6 1.6 4 3.1 2.4 5.1 2.4c1 0 1.9.4 2.5 1.1L6.6 6.2l1.9 1.7-1.1 5.5z"/><path transform="rotate(8 9 13)translate(.7 0)" d="M8.6 13.4c4-2.6 5.8-4.9 5.8-7.4 0-2-1.5-3.6-3.5-3.6-1 0-1.9.4-2.5 1.1L7.6 6.2l1.9 1.7z"/></svg>';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
 let db=null,games=[],local=false,loaded=false,blocks=[],rev=0;
@@ -578,7 +578,8 @@ function funFacts(list,extra){
 const FG=[['Rekorde',['Beste Runde','Schlimmste Runde','Aufholjagd','Wendepunkt','Außenseitersieg','Klarster Sieg','Starker Lauf','Tiefster Endstand']],['Spiele',['Zeit am Spieltisch','Knappster Sieg','Schnellstes Spiel','Längstes Spiel','Führungswechsel','Verspielt','Längste Führung','Dichtestes Feld']],['Serien und Sitzplätze',['Siegesserie','Pechsträhne','Gewinnt oft hinter','Verliert oft hinter','Ohne Niederlage','Ohne Sieg','Ohne Minus','Bester Sitzplatz']],['Karten und Minus',[]]];
 function factsHtml(FF,grp){if(!FF.length)return '';
   const one=f=>{const m=String(f.d).match(/^([^·]+?)( · |$)/),ns=m&&m[1].split(' & '),nm=ns&&ns.every(n=>FIXCOL[n])?ns.map(n=>`<span class="fn" style="color:${FIXCOL[n]}">${esc(n)}</span>`).join(' & ')+esc(String(f.d).slice(m[1].length)):esc(f.d);
-    const inner=`<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${nm}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go" aria-hidden="true">›</span></button>`:`<div>${inner}</div>`};
+    const who=ns&&ns.every(n=>FIXCOL[n])?ns:(String(f.v).match(/^(RA|GE|TH|EL)\b/)||[]).slice(0,1),bar=who.length?`<i class="fbar" style="background:linear-gradient(${who.map((n,i)=>`${FIXCOL[n]} ${i*100/who.length}% ${(i+1)*100/who.length}%`).join(',')})"></i>`:'';
+    const inner=`${bar}<span class="mute">${esc(f.l)}</span><b>${esc(f.v)}</b><span class="mute">${nm}</span>`;return f.g?`<button class="fact" data-hg="${esc(f.g.id)}" data-hk="${f.k??''}" data-hi="${f.i??''}">${inner}<span class="go" aria-hidden="true">›</span></button>`:`<div>${inner}</div>`};
   if(!grp)return `<div class="facts">${FF.map(one).join('')}</div>`;
   const gi=f=>{const k=FG.findIndex(g=>g[1].includes(f.l));return k<0?FG.length-1:k};
   return `<div class="facts">${FG.map((g,k)=>{const a=FF.filter(f=>gi(f)===k);return a.length?`<div class="fgl">${g[0]}</div>`+a.map(one).join(''):''}).join('')}</div>`}
@@ -833,26 +834,28 @@ function renderStats(){
   const VS=blownStats(list),vn=L.map(x=>x.n).filter(n=>VS.per[n]);
   const vsc=vn.length?`<section class="card"><h2>Verspielt</h2><p class="sub">Mit ${VS.lim}+ geführt, nicht gewonnen</p>${legendX([['#e8a317','nicht gewonnen'],['#d1242f','sogar verloren']])}${fig('bar',{stack:true,labels:true,keep:true,cats:vn,series:[{n:'nicht gewonnen',c:'#e8a317',v:vn.map(n=>VS.per[n].mid)},{n:'sogar verloren',c:'#d1242f',v:vn.map(n=>VS.per[n].lost)}],tipT:i=>vn[i]})}
   <details class="vsl"><summary>Alle ${VS.items.length} Spiele anzeigen</summary><div class="vsl-l">${VS.items.map(x=>`<button class="vsl-r" data-hg="${esc(x.g.id)}" data-hk="" data-hi="${x.i}"><span class="d">${esc(dd(x.g))}</span><b>${esc(x.p)}</b><span>hatte ${x.v}</span><span class="${x.lost?'rl':'rm'}">${x.lost?'Letzter':x.pl+'. Platz'} mit ${x.end}</span><i>›</i></button>`).join('')}</div></details></section>`:'';
-  return yc+`<section class="card">${(()=>{const dm=list.map(gameDur).filter(v=>v!=null);return `<div class="kpis${dm.length>=3?' kpis4':''}">${gamesKpi(list.length,ui.year)}<div class="kpi"><b>${rounds}</b><span class="mute">Runden</span></div><div class="kpi"><b>${(rounds/list.length).toFixed(1).replace('.',',')}</b><span class="mute">Ø Runden pro Spiel</span></div>${dm.length>=3?`<div class="kpi"><b>${fmtDur(dm.reduce((s,v)=>s+v,0)/dm.length)}</b><span class="mute">Ø Spieldauer</span></div>`:''}</div>`})()}</section>
-  <section class="card"><h2>Fun Facts</h2>${factsHtml(FF,1)}</section>
-  <section class="card"><div class="ch"><h2>${esc(top)} ${head}</h2>${seg([[0,'Siege'],[1,'Platz 2'],[2,'Platz 3'],[3,'Niederlagen']],M,'metric')}</div>${lc}</section>
-  <section class="card"><h2>Platzierungen</h2>${LEG}
+  const html=`\u00010<section class="card">${(()=>{const dm=list.map(gameDur).filter(v=>v!=null);return `<div class="kpis${dm.length>=3?' kpis4':''}">${gamesKpi(list.length,ui.year)}<div class="kpi"><b>${rounds}</b><span class="mute">Runden</span></div><div class="kpi"><b>${(rounds/list.length).toFixed(1).replace('.',',')}</b><span class="mute">Ø Runden pro Spiel</span></div>${dm.length>=3?`<div class="kpi"><b>${fmtDur(dm.reduce((s,v)=>s+v,0)/dm.length)}</b><span class="mute">Ø Spieldauer</span></div>`:''}</div>`})()}</section>
+  \u00012<section class="card"><h2>Fun Facts</h2>${factsHtml(FF,1)}</section>
+  \u00011<section class="card"><div class="ch"><h2>${esc(top)} ${head}</h2>${seg([[0,'Siege'],[1,'Platz 2'],[2,'Platz 3'],[3,'Niederlagen']],M,'metric')}</div>${lc}</section>
+  \u00010<section class="card"><h2>Platzierungen</h2>${LEG}
   ${fig('bar',{labels:true,keep:true,cats:L.map(s=>s.n),series:[0,1,2,3].map(k=>({n:['Gewonnen','Platz 2','Platz 3','Verloren'][k],c:PCX[k],v:L.map(s=>s.c[k])})),tipT:i=>L[i].n+' · '+L[i].g+' Spiele'})}
   <div class="plinks">${L.map(s=>`<button class="plink" data-player="${esc(s.n)}">${esc(s.n)} ›</button>`).join('')}</div>
   <div class="scroll"><table class="kt"><thead><tr><th></th>${L.map(s=>`<th>${esc(s.n)}</th>`).join('')}</tr></thead><tbody>
   <tr><td>Form</td>${L.map(s=>`<td>${formHtml(s.n,5)}</td>`).join('')}</tr>
   <tr><td>Ø Endstand</td>${L.map(s=>`<td>${avgPts(s)}</td>`).join('')}</tr></tbody></table></div>
   ${blockN(ui.year)?`<p class="foot">inkl. ${blockN(ui.year)} Spiele aus dem Block (nur Platzierungen)</p>`:''}</section>
-  ${ajc}
+  \u00010${ajc}
 
-  ${trendCard(list,kzP)}
-  ${leadCard(list,kzP)}
-  ${endCard(list)}
-  ${styleCard(all.slice().sort(byDate),years,kzP)}
-  <section class="card"><h2>Sitzplätze</h2><div class="seatstat">${seq(4).map(k=>[SS[k],k]).map(([x,k])=>`<div>${seatImg(k,52)}<span class="pn">Platz ${seatNo(k)}</span><span class="sq2"><span><b>${pct(x.c[0],x.g)} %</b><span class="mute">Siege</span></span><span><b>${pct(x.c[3],x.g)} %</b><span class="mute">Niederlagen</span></span></span></div>`).join('')}</div></section>
-  ${nbCard(list,L.map(x=>x.n))}
-  ${duelCard(list,L.map(x=>x.n))}
-  ${vsc}`;
+  \u00011${trendCard(list,kzP)}
+  \u00011${leadCard(list,kzP)}
+  \u00011${endCard(list)}
+  \u00011${styleCard(all.slice().sort(byDate),years,kzP)}
+  \u00013<section class="card"><h2>Sitzplätze</h2><div class="seatstat">${seq(4).map(k=>[SS[k],k]).map(([x,k])=>`<div>${seatImg(k,52)}<span class="pn">Platz ${seatNo(k)}</span><span class="sq2"><span><b>${pct(x.c[0],x.g)} %</b><span class="mute">Siege</span></span><span><b>${pct(x.c[3],x.g)} %</b><span class="mute">Niederlagen</span></span></span></div>`).join('')}</div></section>
+  \u00013${nbCard(list,L.map(x=>x.n))}
+  \u00010${duelCard(list,L.map(x=>x.n))}
+  \u00012${vsc}`;
+  const T=String(ui.stab||0);
+  return yc+`<div class="stabs">${seg([[0,'Übersicht'],[1,'Verlauf'],[2,'Rekorde'],[3,'Sitzplätze']],T,'stab')}</div>`+html.split('\u0001').filter(x=>x[0]===T).map(x=>x.slice(1)).join('');
 }
 const COL=(()=>{try{return new Set(JSON.parse(localStorage.getItem('jolly-col')||'[]'))}catch(_){return new Set()}})();
 const colKey=h=>h.closest('.ch')?'Verlauf':h.textContent.trim();
@@ -947,6 +950,7 @@ $('#app').addEventListener('click',e=>{
   else if(d.finish!=null){const g=active();if(g){g.rounds.length?finish(g):persist(g,true);}}
   else if(d.reopen){const g=games.find(x=>x.id===d.reopen);if(g){ui.open=g.id;ui.done=null;persist({...g,status:'active'});location.hash='spiel';}}
   else if(d.metric!=null){ui.metric=+d.metric;render();}
+  else if(d.stab!=null){ui.stab=+d.stab;render();}
   else if(d.hgl!=null){const gid=b.closest('[data-g]').dataset.g,k=+d.hgl;ui.hg[gid]=ui.hg[gid]===k?-1:k;ui.zu[gid]=ui.hg[gid]===k?k:-1;render();}
   else if(d.pech!=null){const gid=b.closest('[data-g]').dataset.g,k=+d.pech,o=ui.pech[gid]||(ui.pech[gid]={});o[k]=!o[k];render();}
   else if(d.zu!=null){const gid=b.closest('[data-g]').dataset.g,k=+d.zu;if(ui.hg[gid]>=0)return;ui.zu[gid]=ui.zu[gid]===k?-1:k;render();}
