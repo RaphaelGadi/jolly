@@ -1,7 +1,6 @@
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS='jolly-games-v2';
 const MON=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -9,10 +8,10 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='53';
+const APPVER='54';
 const ICPC='<svg class="ipc" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(-8 7 13)translate(-.7 0)" d="M7.4 13.4C3.4 10.8 1.6 8.5 1.6 6 1.6 4 3.1 2.4 5.1 2.4c1 0 1.9.4 2.5 1.1L6.6 6.2l1.9 1.7-1.1 5.5z"/><path transform="rotate(8 9 13)translate(.7 0)" d="M8.6 13.4c4-2.6 5.8-4.9 5.8-7.4 0-2-1.5-3.6-3.5-3.6-1 0-1.9.4-2.5 1.1L7.6 6.2l1.9 1.7z"/></svg>';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
-let db=null,games=[],local=false,loaded=false,blocks=[],rev=0;
+let games=[],loaded=false,blocks=[],rev=0;
 const API=String(window.JOLLY_API||''),MIN_API=2;const KEY='jolly-key';
 let key='';try{key=localStorage.getItem(KEY)||''}catch(e){}
 async function api(action,extra){
@@ -66,14 +65,8 @@ const chains={};
 function persist(g,del){
   games=games.filter(x=>x.id!==g.id);if(!del)games.push(g);
   render();
-  if(!local){const {id,...body}=g;
+  const {id,...body}=g;
     chains[g.id]=(chains[g.id]||Promise.resolve()).then(()=>del?api('delete',{id:g.id}):api('save',{id:g.id,game:body})).then(r=>{rev=r.rev;}).catch(e=>{if(e.code!=='auth')setStatus('Speichern fehlgeschlagen. Bitte Verbindung prüfen, die Änderung ist sonst nicht gespeichert.');});
-    return;}
-  if(local||!db){try{localStorage.setItem(LS,JSON.stringify(games))}catch(e){}return;}
-  const ref=db.collection('games').doc(g.id);const {id,...body}=g;
-  chains[g.id]=(chains[g.id]||Promise.resolve()).then(()=>del?ref.delete():ref.set(body)).catch(e=>{
-    setStatus(e&&e.code==='quota_exceeded'?'Speicher voll, bitte alte Spiele löschen.':'Speichern fehlgeschlagen ('+(e&&e.code||'Fehler')+'). Bitte nochmal versuchen.');
-  });
 }
 const newId=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const setStatus=t=>{$('#status').textContent=t};
@@ -117,16 +110,8 @@ function addRound(g){
   party();
 }
 // Spielende: Sieger feiern mit Konfetti, Verlierer bekommt Trost
-const WINQ={GE:['So a miese Koatn','Do kaun a grinsen','Do kaun a si gfrein','Der merkt sie jede Kortn'],
-  EL:['So weng Aulega übersehng','Knopp a not, dass ses gsehng hot','I hob eich in Oasch ausghaut','Do hob i eich in Gar ausgmocht','Noch Raphaelius Art'],
-  TH:['Amoi ned vorm Tial verreckt','Do füht sie si wieda','Da NÖM Hackla'],
-  RA:['Der rinnt scho wieda','Nur auf zuadrahn aus','So a Rinnaug']};
-const LOSEQ={GE:['Spinnt scho wieda','Na, so a scheiß Kortn','Weui de Elfi so an scheiß spüt','Die Stimmung kippt'],
-  EL:['Da Vati hot nix ausagruckt','Sche, dass do worts','Mit eich spü i nimma','Mit eich mocht des kan Spaß','Wenn i verlier gehts eich guad','Es brauchts jo an Verlierer','Ohne Jolly gwinnts nix','Konnte nicht widerstehen','En Fressigeber verliern lossn'],
-  TH:['Radikal vorm Tial verreckt','Es Hian in Bodn vergessn','Sauft an Schluck und gspiart si nimma'],
-  RA:['Endlich verliert der amoi','Jetzt haum man dawischt','Nix zaumdenka kenna']};
 // Spruch zufällig, aber nicht zweimal hintereinander derselbe
-// Sprüche aus der Google-Tabelle (Blatt „Sprüche“) haben Vorrang vor den eingebauten
+// Sprüche aus der Google-Tabelle (Blatt „Sprüche“)
 let QW=null,QL=null;
 function setQuotes(q){if(!Array.isArray(q)||!q.length){QW=QL=null;return}QW={};QL={};for(const x of q){if(!x||typeof x.p!=='string'||typeof x.t!=='string')continue;const m=x.k==='win'?QW:x.k==='lose'?QL:null;if(m)(m[x.p]||(m[x.p]=[])).push(x.t.slice(0,140));}}
 // Spruch-Rad: jeder Spruch kommt einmal dran (gemischt), erst dann wird neu gemischt. Gemerkt pro Gerät.
@@ -145,13 +130,13 @@ function showEnd(g,pre){const old=document.getElementById('endp');if(old)old.rem
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
   const qs={};const q=(map,p,kind)=>{const t=qs[kind+p]||(qs[kind+p]=pickQ(map,p,kind));return t?el('p','quote','„'+t+'“'):null};
   const win=el('div','endw');win.append(el('div','crown','🏆'));
-  r.win.forEach(p=>{const b=el('div','wname');const nb=el('b');[...p].forEach((ch,k)=>{const sp=el('span','lt',ch);sp.style.animationDelay=(0.35+k*0.09)+'s';nb.append(sp)});b.append(nb,el('span','wpts',pts(p)+' Punkte'));win.append(b);const qq=q(QW&&QW[p]?QW:WINQ,p,'w');if(qq)win.append(qq);});
+  r.win.forEach(p=>{const b=el('div','wname');const nb=el('b');[...p].forEach((ch,k)=>{const sp=el('span','lt',ch);sp.style.animationDelay=(0.35+k*0.09)+'s';nb.append(sp)});b.append(nb,el('span','wpts',pts(p)+' Punkte'));win.append(b);const qq=q(QW||{},p,'w');if(qq)win.append(qq);});
   win.append(el('div','wlab',r.win.length>1?'gewinnen!':'gewinnt!'));
   const mid=el('div','endm');ord.filter(x=>!r.win.includes(x.p)&&!r.lose.includes(x.p)).forEach(x=>mid.append(el('span',null,x.pl+'. '+x.p+' · '+x.t)));
   // Verlierer mit Regenwolke
   const los=el('div','endl');const cloud=el('div','cloud');cloud.append(el('span','cl','☁️'));for(let k=0;k<9;k++){const d=el('i','drop');d.style.left=(12+k*9)+'%';d.style.animationDelay=(k*0.17%1).toFixed(2)+'s';cloud.append(d);}
   los.append(cloud);const tears=el('div','tears');['😭','💔','🥀','😭','💧','💔'].forEach((e2,k)=>{const sp=el('span',null,e2);sp.style.left=(8+k*16)+'%';sp.style.animationDelay=(1.2+k*0.35)+'s';tears.append(sp)});los.append(tears);
-  r.lose.forEach(p=>{const b=el('div','lname');b.append(el('b',null,'😢 '+p),el('span',null,pts(p)+' Punkte'));los.append(b);const qq=q(QL&&QL[p]?QL:LOSEQ,p,'l');if(qq)los.append(qq);});
+  r.lose.forEach(p=>{const b=el('div','lname');b.append(el('b',null,'😢 '+p),el('span',null,pts(p)+' Punkte'));los.append(b);const qq=q(QL||{},p,'l');if(qq)los.append(qq);});
   c.append(win);if(mid.childNodes.length)c.append(mid);if(n>1)c.append(los);
   const tn=pre&&tieNeed(g);if(tn)c.append(el('p','endtie','Gleichstand '+(tn.kind==='win'?'an der Spitze':'am Ende')+': beim Beenden wird eine Karte gezogen.'));
   c.append(el('small',null,pre?'Tippen zum Schließen · danach „Spiel beenden“ drücken':'Tippen zum Schließen'));o.append(c);
@@ -212,7 +197,12 @@ function drawHtml(){const d=ui.draw;if(!d)return '';const g=games.find(x=>x.id==
 // Sitz → Platznummer im Uhrzeigersinn (Wohnzimmer oben, Garten unten): links oben 1, rechts oben 2, rechts unten 3, links unten 4
 const seatNo=k=>[1,2,4,3][k]||k+1;
 const omap=(g,f)=>seq(g.players.length).map(i=>f(g.players[i],i));
-const seatImg=(k,sz)=>k<4?`<img class="seat" src="sitz${k+1}.webp" alt="Platz ${seatNo(k)}" width="${sz}" height="${sz}">`:'';
+// Spielerbilder liegen in der Google-Tabelle (nur mit Zugangscode), das Gerät merkt sie sich
+const BILDER='jolly-bilder';let BILD={};
+function setBilder(b){for(const [n,d] of Object.entries(b||{}))if(/^sitz[1-4]$/.test(n)&&/^[A-Za-z0-9+/]+=*$/.test(d))BILD[n]=URL.createObjectURL(new Blob([Uint8Array.from(atob(d),c=>c.charCodeAt(0))],{type:'image/webp'}));}
+try{setBilder(JSON.parse(localStorage.getItem(BILDER)))}catch(e){}
+function loadBilder(){if(Object.keys(BILD).length)return;api('bilder').then(r=>{setBilder(r.bilder);try{localStorage.setItem(BILDER,JSON.stringify(r.bilder))}catch(e){}if(Object.keys(BILD).length&&!busy())render();}).catch(()=>{});}
+const seatImg=(k,sz)=>BILD['sitz'+(k+1)]?`<img class="seat" src="${BILD['sitz'+(k+1)]}" alt="Platz ${seatNo(k)}" width="${sz}" height="${sz}">`:'';
 const charts=[];let obs=[];
 function niceTicks(lo,hi,n){const span=hi-lo||1,raw=span/n,p=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(m=>m*p).find(s=>s>=raw);const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+1e-9;v+=st)t.push(Math.round(v));return t}
 function tipAt(fig,html,x,y){const t=fig.querySelector('.tip');t.innerHTML=html;t.style.display='block';const W=fig.clientWidth,w=t.offsetWidth;t.style.left=Math.min(Math.max(0,x+12),W-w)+'px';t.style.top=Math.max(0,y-t.offsetHeight-8)+'px'}
@@ -972,14 +962,14 @@ const isMeta=b=>b&&b.players&&typeof b.players==='object'&&/^\d{4}$/.test(String
 const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
 async function load(){const r=await api('all');rev=r.rev;games=(r.games||[]).map(x=>clean(x.id,x));blocks=(r.meta||[]).filter(isMeta);setQuotes(r.quotes);loaded=true;setStatus((r.api||0)<MIN_API?'Apps Script veraltet, bitte Code.gs neu bereitstellen.':'Synchronisiert für alle.');render();}
 function showLogin(msg){$('#login').classList.add('on');$('#loginerr').textContent=msg||'';setTimeout(()=>$('#code').focus(),50);}
-function start(){load().catch(e=>{if(e.code!=='auth')setStatus(e.message==='config'?'Die App ist noch nicht fertig eingerichtet (Adresse fehlt in config.js).':'Spiele lassen sich gerade nicht laden. Internetverbindung prüfen.');});}
+function start(){load().then(loadBilder).catch(e=>{if(e.code!=='auth')setStatus(e.message==='config'?'Die App ist noch nicht fertig eingerichtet (Adresse fehlt in config.js).':'Spiele lassen sich gerade nicht laden. Internetverbindung prüfen.');});}
 $('#loginf').addEventListener('submit',async ev=>{ev.preventDefault();const c=$('#code').value.trim().toUpperCase().replace(/\s+/g,'');if(!c)return;
   $('#loginb').disabled=true;$('#loginerr').textContent='Prüfe …';key=c;
   try{await api('ping');try{localStorage.setItem(KEY,c)}catch(e){}$('#login').classList.remove('on');$('#code').value='';start();}
   catch(e){if(e.code!=='auth')$('#loginerr').textContent=e.message==='config'?'Die App ist noch nicht fertig eingerichtet.':'Keine Verbindung. Bitte später nochmal versuchen.';}
   finally{$('#loginb').disabled=false;}});
 {const lo=$('#logout');if(lo)lo.insertAdjacentText('afterend',' · Version '+APPVER);}
-$('#logout').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}key='';games=[];blocks=[];render();showLogin('');});
+$('#logout').addEventListener('click',()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(BILDER)}catch(e){}BILD={};key='';games=[];blocks=[];render();showLogin('');});
 if(!key)showLogin('');else start();
 setInterval(()=>{if(!key||document.hidden||busy())return;api('rev').then(r=>{if(r.rev!==rev)load();}).catch(()=>{});},20000);
 function verCheck(){if(busy())return;fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v&&String(j.v)!==APPVER&&!busy()){setStatus('Neue App-Version, wird geladen …');(navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(g=>g&&g.update()).catch(()=>{}):Promise.resolve()).then(()=>location.reload());}}).catch(()=>{});}
