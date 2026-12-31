@@ -8,11 +8,11 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='55';
+const APPVER='56';
 const ICPC='<svg class="ipc" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(-8 7 13)translate(-.7 0)" d="M7.4 13.4C3.4 10.8 1.6 8.5 1.6 6 1.6 4 3.1 2.4 5.1 2.4c1 0 1.9.4 2.5 1.1L6.6 6.2l1.9 1.7-1.1 5.5z"/><path transform="rotate(8 9 13)translate(.7 0)" d="M8.6 13.4c4-2.6 5.8-4.9 5.8-7.4 0-2-1.5-3.6-3.5-3.6-1 0-1.9.4-2.5 1.1L7.6 6.2l1.9 1.7z"/></svg>';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
 let games=[],loaded=false,blocks=[],rev=0;
-const API=String(window.JOLLY_API||''),MIN_API=2;const KEY='jolly-key';
+const API=String(window.JOLLY_API||''),MIN_API=3;const KEY='jolly-key';
 let key='';try{key=localStorage.getItem(KEY)||''}catch(e){}
 async function api(action,extra){
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API))throw new Error('config');
@@ -35,8 +35,9 @@ function clean(id,d){
   const ts=Array.isArray(d.ts)?d.ts.map(Number).filter(x=>x>0):[];
   const kor=Array.isArray(d.kor)?d.kor.map(Number).filter(Number.isInteger):[];
   const sammel=d.sammel&&Number.isInteger(d.sammel.k)&&Number(d.sammel.n)>1&&d.sammel.k<rounds.length?{k:d.sammel.k,n:Math.round(Number(d.sammel.n))}:null;
+  const straf=Array.isArray(d.straf)?d.straf.map(Number).filter(x=>kor.includes(x)):[];
   const tbw=typeof d.tbw==='string'&&players.includes(d.tbw)?d.tbw:null,tbl=typeof d.tbl==='string'&&players.includes(d.tbl)?d.tbl:null;
-  return {id,players,rounds,aces,jolly,jm,zu,hg,pech,ts,kor,sammel,tbw,tbl,nodate:!!d.nodate,dealer:Number.isInteger(d.dealer)&&d.dealer>=0&&d.dealer<players.length?d.dealer:-1,target:Number(d.target)||1000,status:d.status==='done'?'done':'active',date:/^\d{4}-\d\d-\d\d$/.test(d.date)?d.date:today(),created:Number(d.created)||0,ended:Number(d.ended)||0};
+  return {id,players,rounds,aces,jolly,jm,zu,hg,pech,ts,kor,straf,sammel,tbw,tbl,nodate:!!d.nodate,dealer:Number.isInteger(d.dealer)&&d.dealer>=0&&d.dealer<players.length?d.dealer:-1,target:Number(d.target)||1000,status:d.status==='done'?'done':'active',date:/^\d{4}-\d\d-\d\d$/.test(d.date)?d.date:today(),created:Number(d.created)||0,ended:Number(d.ended)||0};
 }
 // Jolly: gehoben = positive Werte in jolly; im Minus = jm plus alte negative Werte in jolly
 const jPlus=(g,k,i)=>{const v=g.jolly[k]&&g.jolly[k][i];return v>0?v:0};
@@ -81,6 +82,147 @@ function persist(g,del){
 }
 const newId=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const setStatus=t=>{$('#status').textContent=t};
+// Zeituhr: ein Stand je Spiel, getrennt vom Spiel gespeichert (Blatt "Uhr"); n = Fassung, Schreiben nur auf die aktuelle
+const UHR_DEV=(()=>{try{let d=localStorage.getItem('jolly-dev');if(!d){d=newId();localStorage.setItem('jolly-dev',d)}return d}catch(e){return newId()}})();
+const SANDUHR='<svg class="su" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5h10M3 14.5h10M4.2 1.8c0 3.6 3.8 4.2 3.8 6.2s-3.8 2.6-3.8 6.2M11.8 1.8c0 3.6-3.8 4.2-3.8 6.2s3.8 2.6 3.8 6.2"/><path class="sand" d="M5.4 13.8c.3-1.6 1.6-2.4 2.6-3 1 .6 2.3 1.4 2.6 3z"/></svg>';
+let UH=null,uhrId=null,uhrOff=0,uhrFlug=0,uhrKette=Promise.resolve(),uhrFehlt=false,uhrNimmt=false,wach=null;
+let meister=(()=>{try{return sessionStorage.getItem('jolly-meister')}catch(e){return null}})();
+const uhrNeu=()=>({n:0,on:0,pa:0,p:0,t0:0,acc:0,lim:30,row:0,log:{},due:[],pend:[],done:[]});
+const uhrJetzt=()=>Date.now()+uhrOff;
+const uhrMs=u=>u.on?u.acc+(u.pa?0:Math.max(0,uhrJetzt()-u.t0)):0;
+const uhrOver=(u,p)=>Object.values(u.log).reduce((s,r)=>s+(r[p]?r[p][2]:0),0);
+function uhrSpiel(){
+  if(meister)return games.find(g=>g.id===meister&&g.status==='active')||null;
+  if(!loaded||view()!=='spiel'||ui.open==='new')return null;
+  const act=games.filter(g=>g.status==='active').sort((a,b)=>b.created-a.created);return act.find(x=>x.id===ui.open)||act[0]||null;
+}
+async function uhrApi(action,extra){
+  const a=Date.now(),r=await api(action,extra);if(r.now)uhrOff=r.now-(a+Date.now())/2;return r;
+}
+// Änderung sofort anzeigen, dann der Reihe nach senden; Ergebnis true, wenn der Server sie angenommen hat
+function uhrTun(fn){
+  if(!UH||!uhrId)return Promise.resolve(false);
+  const u=JSON.parse(JSON.stringify(UH));if(fn(u)===false)return Promise.resolve(false);
+  const base=UH.n,id=uhrId;u.n=base+1;UH=u;uhrFlug++;uhrPaint();
+  const job=uhrKette.then(async()=>{
+    if(id!==uhrId)return false;
+    for(let v=0;v<3;v++){
+      try{const r=await uhrApi('uhrSet',{id,u,base});if(!r.set&&id===uhrId){UH=r.u||uhrNeu();uhrKette=Promise.resolve();}return !!r.set;}
+      catch(e){await new Promise(f=>setTimeout(f,1200));}
+    }
+    setStatus('Uhr nicht gespeichert, Verbindung prüfen.');return false;
+  }).finally(()=>{uhrFlug--;uhrPaint();});
+  uhrKette=job.catch(()=>false);return job;
+}
+async function uhrPoll(){
+  const g=uhrSpiel();
+  if(!g){if(uhrId){uhrId=null;UH=null;uhrPaint()}return}
+  if(g.id!==uhrId){uhrId=g.id;UH=null;uhrPaint()}
+  if(uhrFlug||uhrFehlt||!key||document.hidden)return;
+  try{const id=g.id,r=await uhrApi('uhr',{id});
+    if(id!==uhrId||uhrFlug)return;
+    const u=r.u||uhrNeu();if(!UH||u.n!==UH.n){UH=u;uhrPaint()}
+    uhrPflege();
+  }catch(e){if(e.code==='action')uhrFehlt=true;}
+}
+// Nur am Schreibgerät (nicht Meister): Uhr nach gespeicherter Runde anhalten, Strafzeile eintragen
+function uhrPflege(){
+  if(meister||!UH||uhrFlug||uhrNimmt)return;const g=uhrSpiel();if(!g||g.id!==uhrId)return;
+  if(UH.on&&nRounds(g)>UH.row){uhrTun(u=>{u.on=0});return}
+  const s=UH.pend[0];if(!s||busy()||ui.edit)return;
+  uhrNimmt=true;
+  uhrTun(u=>{u.pend.shift();u.done.push({...s,row:nRounds(g)})}).then(ok=>{
+    const c=games.find(x=>x.id===g.id);if(!ok||!c)return;
+    const k=c.rounds.length,leer=a=>{const x=(a||[]).slice(0,k);while(x.length<k)x.push(null);return x.concat(null)};
+    persist({...c,rounds:[...c.rounds,c.players.map((_,i)=>i===s.p?-s.pts:0)],aces:leer(c.aces),jolly:leer(c.jolly),jm:leer(c.jm),pech:leer(c.pech),zu:[...c.zu,-1],hg:[...c.hg,-1],ts:[...c.ts,Date.now()],kor:[...c.kor,k],straf:[...(c.straf||[]),k]});
+  }).finally(()=>{uhrNimmt=false});
+}
+function uhrZug(u){
+  const ms=uhrMs(u),r=u.log[u.row]||(u.log[u.row]=[]),n=uhrSpiel().players.length;
+  for(let i=0;i<n;i++)if(!r[i])r[i]=[0,0,0];
+  const e=r[u.p];e[0]+=Math.round(ms/1000);e[1]++;
+  if(ms>u.lim*1000){e[2]++;const c=uhrOver(u,u.p);if(c%4===0)u.due.push({p:u.p,c,dev:UHR_DEV});}
+}
+async function uhrStart(){
+  if(meister){try{const r=await api('rev');if(r.rev!==rev)await load()}catch(e){}}
+  const g=uhrSpiel();if(!g)return;
+  uhrTun(u=>{const d=dealerAt(g,nRounds(g));u.on=1;u.pa=0;u.p=d<0?seq(g.players.length)[0]:d;u.t0=uhrJetzt();u.acc=0;u.row=nRounds(g)});
+}
+function uhrTaste(){
+  if(!UH)return;if(!UH.on){uhrStart();return}
+  uhrTun(u=>{if(u.pa){u.pa=0;u.t0=uhrJetzt()}else{u.acc=uhrMs(u);u.pa=1}});
+}
+function uhrWeiter(){
+  const g=uhrSpiel();if(!g||!UH||!UH.on)return;if(UH.pa){uhrTaste();return}
+  if(uhrMs(UH)<800)return; // Doppeltipp
+  uhrTun(u=>{uhrZug(u);const q=seq(g.players.length);u.p=q[(q.indexOf(u.p)+1)%q.length];u.t0=uhrJetzt();u.acc=0});
+}
+const uhrStopp=()=>uhrTun(u=>{if(!u.on)return false;uhrZug(u);u.on=0});
+function uhrStrafe(pts){
+  uhrTun(u=>{const k=u.due.findIndex(d=>d.dev===UHR_DEV);if(k<0)return false;const d=u.due.splice(k,1)[0];
+    if(pts)u.pend.push({sid:newId(),p:d.p,pts,c:d.c});if(u.on){u.t0=uhrJetzt();u.acc=0}}).then(uhrPflege);
+}
+const uhrPunkte=(u,p)=>{const c=uhrOver(u,p),v=u.due.some(d=>d.p===p)?4:c%4;return [0,1,2,3].map(k=>`<i class="${k<v?'v':''}"></i>`).join('')};
+function uhrPaint(){
+  const g=uhrSpiel(),u=UH&&g&&g.id===uhrId?UH:null;
+  uhrKopf(g,u);uhrMeister(g,u);uhrDialog(g,u);uhrSek();uhrWach(!!(meister&&u&&u.on));
+}
+function uhrKopf(g,u){
+  const c=document.querySelector('.gcard');if(!c||!g||c.dataset.gid!==g.id)return;
+  const ths=[...c.querySelectorAll('table.rt thead th')];if(!ths.length)return;
+  ths[0].innerHTML=`<button type="button" class="ub${u&&u.on&&!u.pa?' on':''}" data-uh="taste" aria-label="Sanduhr starten oder anhalten"${u?'':' disabled'}>${SANDUHR}</button>${u&&u.on?'<button type="button" class="ub stop" data-uh="stopp" aria-label="Runde aus"><i></i></button>':''}`;
+  seq(g.players.length).forEach((p,k)=>{const th=ths[k+1];if(!th)return;
+    let box=th.querySelector('.nz');
+    if(!box){box=document.createElement('div');box.className='nz';while(th.firstChild)box.appendChild(th.firstChild);th.appendChild(box);th.insertAdjacentHTML('beforeend','<div class="pk"></div>')}
+    const am=!!(u&&u.on&&u.p===p);th.classList.toggle('am',am);if(!am)th.classList.remove('rot');
+    if(am){th.dataset.uh='weiter'}else delete th.dataset.uh;
+    let s=box.querySelector('.sek');if(am&&!s){box.insertAdjacentHTML('beforeend',`<span class="sek">${SANDUHR}<b></b></span>`)}else if(!am&&s)s.remove();
+    th.querySelector('.pk').innerHTML=u?uhrPunkte(u,p):'';
+  });
+  const z=c.querySelector('#zugzeit');if(z&&u&&document.activeElement!==z)z.value=u.lim;
+}
+function uhrMeister(g,u){
+  let m=document.getElementById('meister');
+  if(!meister){if(m)m.remove();return}
+  if(!m){m=document.createElement('div');m.id='meister';m.innerHTML='<div class="mk"><b>Sanduhr Meister</b><button type="button" data-uh="zu" aria-label="Schließen">✕</button></div><button type="button" class="mf" data-uh="weiter"></button><div class="mu"><button type="button" data-uh="taste"></button><button type="button" data-uh="stopp">Runde aus</button></div>';document.body.appendChild(m)}
+  const f=m.querySelector('.mf'),t=m.querySelector('[data-uh="taste"]');
+  f.innerHTML=!g?(loaded?'<span class="mn">Kein Spiel</span>':''):u&&u.on?`<span class="mn">${esc(g.players[u.p])}</span><span class="sek"><b></b></span><span class="pk">${uhrPunkte(u,u.p)}</span>`:`<span class="mn">${SANDUHR}</span>`;
+  t.textContent=u&&u.on?(u.pa?'Weiter':'Pause'):'Start';t.disabled=!u;m.querySelector('[data-uh="stopp"]').disabled=!(u&&u.on);
+}
+function uhrDialog(g,u){
+  let o=document.getElementById('strafdlg');const d=u&&u.due.find(x=>x.dev===UHR_DEV);
+  if(!d){if(o)o.remove();return}
+  if(o&&o.dataset.k===d.p+'-'+d.c)return;if(o)o.remove();
+  o=document.createElement('div');o.id='strafdlg';o.dataset.k=d.p+'-'+d.c;
+  o.innerHTML=`<form><h3>Bestrafung</h3><b>${esc(g.players[d.p])}, ${d.c}× über ${u.lim} s</b><input inputmode="numeric" placeholder="Minuspunkte" aria-label="Minuspunkte"><div><button type="button" data-uh="keine">keine</button><button>Speichern</button></div></form>`;
+  o.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const i=o.querySelector('input'),v=Math.abs(Number(i.value.trim()));if(!v||v%5||v>10000){i.classList.add('bad');return}i.blur();uhrStrafe(v)});
+  document.body.appendChild(o);
+}
+function uhrSek(){
+  if(!UH||!UH.on)return;const s=Math.floor(uhrMs(UH)/1000),rot=uhrMs(UH)>UH.lim*1000;
+  document.querySelectorAll('.sek b').forEach(b=>{b.textContent=s+' s'});
+  const th=document.querySelector('.gcard th.am');if(th)th.classList.toggle('rot',rot);
+  const m=document.getElementById('meister');if(m)m.classList.toggle('rot',rot);
+}
+async function uhrWach(an){
+  try{if(an&&!wach&&navigator.wakeLock){wach=true;const w=await navigator.wakeLock.request('screen');wach=w;w.addEventListener('release',()=>{if(wach===w)wach=null})}
+    else if(!an&&wach&&wach!==true){const w=wach;wach=null;await w.release()}}catch(e){wach=null}
+}
+function uhrModus(id){
+  meister=id;try{id?sessionStorage.setItem('jolly-meister',id):sessionStorage.removeItem('jolly-meister')}catch(e){}
+  if(!id){const m=document.getElementById('meister');if(m){m.remove()}render()}
+  uhrPoll();uhrPaint();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-uh],[data-meister]');if(!b)return;
+  if(b.dataset.meister){uhrModus(b.dataset.meister);return}
+  const a=b.dataset.uh;
+  if(a==='taste')uhrTaste();else if(a==='weiter'){if(meister&&UH&&!UH.on)uhrStart();else uhrWeiter()}else if(a==='stopp')uhrStopp();else if(a==='zu')uhrModus(null);else if(a==='keine')uhrStrafe(0);
+});
+document.addEventListener('change',e=>{if(e.target.id!=='zugzeit')return;const v=Math.round(Number(e.target.value));if(v>=5&&v<=600)uhrTun(u=>{u.lim=v});else uhrPaint();});
+addEventListener('hashchange',uhrPoll);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){uhrPoll();uhrPaint()}});
+setInterval(uhrSek,250);setInterval(uhrPoll,2500);
 const knownPlayers=()=>{const c={};for(const g of games)for(const p of g.players)c[p]=(c[p]||0)+1;for(const p of [...(ui.extra||[]),...ui.sel])if(!(p in c))c[p]=0;return Object.keys(c).sort(byName)};
 const parse=s=>{s=String(s||'').replace(/\s/g,'').replace(/[−–]/g,'-');if(!s)return 0;if(!/^[-+]?\d+([-+]\d+)*$/.test(s))return NaN;return s.match(/[-+]?\d+/g).reduce((a,b)=>a+Number(b),0)};
 // Vorschlag Sitzordnung: letztes Spiel, Sieger und Verlierer tauschen die Plätze
@@ -333,7 +475,7 @@ const roundNo=(g,k)=>k+1-g.kor.filter(x=>x<k).length;
 // Mittlere Plätze: Farbe je nach Abstand zu Platz 1 (grün) und letztem Platz (rot)
 function roundTable(g,editable,entry){
   const run=g.players.map(()=>0),n=g.players.length,t=totals(g);
-  return `<div class="rtw"><table class="rt"><thead><tr><th aria-label="Runde"></th>${omap(g,(p,i)=>`<th>${editable||n!==4?'':seatImg(i,64)}${esc(p)}${(g.status!=='done'?dealerAt(g,nRounds(g))===i:g.dealer===i)?`<sup class="fd" title="${g.status!=='done'?'gibt jetzt':'hat als Erster gegeben'}">*</sup>`:''}</th>`).join('')}</tr></thead><tbody>${g.rounds.map((r,k)=>{const a=g.aces[k];const ed=editable&&ui.edit&&ui.edit.g===g.id&&ui.edit.k===k;const cyc=!g.kor.includes(k)&&(()=>{const m=k-g.kor.filter(x=>x<k).length,e=m+(isSam(g,k)?g.sammel.n:1);return Math.floor(e/n)>Math.floor(m/n)&&e%n===0})()&&k<g.rounds.length-1;return `<tr class="${g.kor.includes(k)?'kor':''}${cyc?' cyc':''}${editable?' editable':''}${ed?' editing':''}"${editable?` data-edit="${k}" title="Antippen zum Bearbeiten"`:''}><td>${g.kor.includes(k)?'Korr.':(()=>{const m=k-g.kor.filter(x=>x<k).length,dl=dealerAt(g,m);return (isSam(g,k)?`${m+1}–${m+g.sammel.n}<small>zusammen­gefasst</small>`:(m+1))+(dl>=0?`<small>${esc(g.players[dl])}</small>`:'')})()}</td>${seq(n).map(i=>{const v=r[i];run[i]+=v;const hc=v<=-100?' n2':v<0?' n1':v>=200?' g2':v>=150?' g1':'';const hl=ui.hl&&ui.hl.g===g.id&&ui.hl.k===k&&(ui.hl.i==null||ui.hl.i===i);return `<td class="${hc}${hl?' hl':''}"><span class="st${run[i]<0?' neg':''}">${run[i]}</span><small class="${v<=-100?'n2':v<0?'n1':v>=200?'p2':v>=150?'p1':''}">${v>0?'+':v<0?'−':'±'}${Math.abs(v)}${(()=>{const jp=jPlus(g,k,i),jn=jMinus(g,k,i),av=a&&a[i],z=g.zu[k]===i,hgl=g.hg[k]===i,pe=!!((g.pech||[])[k]||[])[i];return jp||jn||av||z||hgl||pe?`<span class="mk">${pe?`<em class="pe" title="keine Chance">${ICPC}</em>`:''}${hgl?'<em class="hgm" title="Handglatte">★</em>':z?`<em class="zu" title="hat zugedreht">${ICZU}</em>`:''}${jp?`<em class="jp">${jp} J</em>`:''}${jn?`<em class="jn">${jn} J</em>`:''}${av?`<em class="ak">${av} A</em>`:''}</span>`:''})()}</small></td>`}).join('')}</tr>`}).join('')}${entry||''}</tbody><tfoot><tr><td>Σ</td>${seq(n).map(i=>{const v=t[i];return `<td class="${sumCls(t,i)}">${v}</td>`}).join('')}</tr>${editable?chanceRow(g):''}${(g.jolly.some(a=>a&&a.some(Boolean))||g.jm.some(a=>a&&a.some(Boolean))||g.aces.some(a=>a&&a.some(Boolean))||g.zu.some(x=>x>=0)||g.hg.some(x=>x>=0)||(g.pech||[]).some(a=>a&&a.some(Boolean)))?`<tr class="prog xtr"><td>Extra</td>${seq(n).map(i=>{const jp=g.rounds.reduce((x,_,k)=>x+jPlus(g,k,i),0),jn=g.rounds.reduce((x,_,k)=>x+jMinus(g,k,i),0),ac=g.aces.reduce((x,a)=>x+(a?a[i]:0),0),zc=g.zu.filter(x=>x===i).length,hc=g.hg.filter(x=>x===i).length,pc=(g.pech||[]).filter(a=>a&&a[i]).length;return `<td><span class="mk">${pc?`<em class="pe pen" title="${pc}× keine Chance">${ICPC}${pc}</em>`:''}${zc?`<em class="zu" title="${zc}× zugedreht">${ICZU}${zc}</em>`:''}${hc?`<em class="hgm" title="${hc}× Handglatte">★${hc}</em>`:''}${jp?`<em class="jp">${jp} J</em>`:''}${jn?`<em class="jn">${jn} J</em>`:''}${ac?`<em class="ak">${ac} A</em>`:''}</span></td>`}).join('')}</tr>`:''}</tfoot></table></div>`;
+  return `<div class="rtw"><table class="rt"><thead><tr><th aria-label="Runde"></th>${omap(g,(p,i)=>`<th>${editable||n!==4?'':seatImg(i,64)}${esc(p)}${(g.status!=='done'?dealerAt(g,nRounds(g))===i:g.dealer===i)?`<sup class="fd" title="${g.status!=='done'?'gibt jetzt':'hat als Erster gegeben'}">*</sup>`:''}</th>`).join('')}</tr></thead><tbody>${g.rounds.map((r,k)=>{const a=g.aces[k];const ed=editable&&ui.edit&&ui.edit.g===g.id&&ui.edit.k===k;const cyc=!g.kor.includes(k)&&(()=>{const m=k-g.kor.filter(x=>x<k).length,e=m+(isSam(g,k)?g.sammel.n:1);return Math.floor(e/n)>Math.floor(m/n)&&e%n===0})()&&k<g.rounds.length-1;return `<tr class="${g.kor.includes(k)?'kor':''}${cyc?' cyc':''}${editable?' editable':''}${ed?' editing':''}"${editable?` data-edit="${k}" title="Antippen zum Bearbeiten"`:''}><td>${g.kor.includes(k)?((g.straf||[]).includes(k)?'<small>Strafe</small>':'Korr.'):(()=>{const m=k-g.kor.filter(x=>x<k).length,dl=dealerAt(g,m);return (isSam(g,k)?`${m+1}–${m+g.sammel.n}<small>zusammen­gefasst</small>`:(m+1))+(dl>=0?`<small>${esc(g.players[dl])}</small>`:'')})()}</td>${seq(n).map(i=>{const v=r[i];run[i]+=v;const hc=v<=-100?' n2':v<0?' n1':v>=200?' g2':v>=150?' g1':'';const hl=ui.hl&&ui.hl.g===g.id&&ui.hl.k===k&&(ui.hl.i==null||ui.hl.i===i);return `<td class="${hc}${hl?' hl':''}"><span class="st${run[i]<0?' neg':''}">${run[i]}</span><small class="${v<=-100?'n2':v<0?'n1':v>=200?'p2':v>=150?'p1':''}">${v>0?'+':v<0?'−':'±'}${Math.abs(v)}${(()=>{const jp=jPlus(g,k,i),jn=jMinus(g,k,i),av=a&&a[i],z=g.zu[k]===i,hgl=g.hg[k]===i,pe=!!((g.pech||[])[k]||[])[i];return jp||jn||av||z||hgl||pe?`<span class="mk">${pe?`<em class="pe" title="keine Chance">${ICPC}</em>`:''}${hgl?'<em class="hgm" title="Handglatte">★</em>':z?`<em class="zu" title="hat zugedreht">${ICZU}</em>`:''}${jp?`<em class="jp">${jp} J</em>`:''}${jn?`<em class="jn">${jn} J</em>`:''}${av?`<em class="ak">${av} A</em>`:''}</span>`:''})()}</small></td>`}).join('')}</tr>`}).join('')}${entry||''}</tbody><tfoot><tr><td>Σ</td>${seq(n).map(i=>{const v=t[i];return `<td class="${sumCls(t,i)}">${v}</td>`}).join('')}</tr>${editable?chanceRow(g):''}${(g.jolly.some(a=>a&&a.some(Boolean))||g.jm.some(a=>a&&a.some(Boolean))||g.aces.some(a=>a&&a.some(Boolean))||g.zu.some(x=>x>=0)||g.hg.some(x=>x>=0)||(g.pech||[]).some(a=>a&&a.some(Boolean)))?`<tr class="prog xtr"><td>Extra</td>${seq(n).map(i=>{const jp=g.rounds.reduce((x,_,k)=>x+jPlus(g,k,i),0),jn=g.rounds.reduce((x,_,k)=>x+jMinus(g,k,i),0),ac=g.aces.reduce((x,a)=>x+(a?a[i]:0),0),zc=g.zu.filter(x=>x===i).length,hc=g.hg.filter(x=>x===i).length,pc=(g.pech||[]).filter(a=>a&&a[i]).length;return `<td><span class="mk">${pc?`<em class="pe pen" title="${pc}× keine Chance">${ICPC}${pc}</em>`:''}${zc?`<em class="zu" title="${zc}× zugedreht">${ICZU}${zc}</em>`:''}${hc?`<em class="hgm" title="${hc}× Handglatte">★${hc}</em>`:''}${jp?`<em class="jp">${jp} J</em>`:''}${jn?`<em class="jn">${jn} J</em>`:''}${ac?`<em class="ak">${ac} A</em>`:''}</span></td>`}).join('')}</tr>`:''}</tfoot></table></div>`;
 }
 function entryRow(g){
   const d=ui.draft[g.id]||{},ac=ui.ace[g.id]||{},jo=ui.jol[g.id]||{},ed=ui.edit&&ui.edit.g===g.id,n=g.players.length;
@@ -354,12 +496,12 @@ function renderGame(g){
   ${ui.kor[g.id]?`<p class="err" style="background:#fff4d6;color:#5a4100">Korrektur-Modus: Diese Zeile zählt nicht als Runde, Werte wie +1 sind erlaubt.</p>`:''}
   ${ui.err?`<p class="err" role="alert">${esc(ui.err)}</p>`:''}
   <div class="savebar">${ed?`<button class="pri">${g.kor.includes(ui.edit.k)?'Korrektur':'Runde '+roundNo(g,ui.edit.k)} speichern</button><button type="button" class="ghost" data-cancel>Abbrechen</button>`:reached?`<button type="button" class="pri" data-finish>Spiel speichern</button>`:`<button class="pri">Runde ${nRounds(g)+1} speichern</button>`}</div></form>
-  <details class="more"><summary aria-label="Weitere Aktionen">Weitere Aktionen</summary><div data-wp="${esc(g.id)}" class="mb12"></div><div class="row">${g.rounds.length&&!ed?`<button type="button" class="ghost sm" data-undo data-g2="${esc(g.id)}">Letzte Runde löschen</button>`:''}<button class="ghost sm" data-finish>Spiel beenden</button><button class="ghost sm danger" data-del="${esc(g.id)}">${ui.confirm===g.id?'Wirklich verwerfen?':'Verwerfen'}</button></div></details></section>`;
+  <details class="more"><summary aria-label="Weitere Aktionen">Weitere Aktionen</summary><div data-wp="${esc(g.id)}" class="mb12"></div><label class="zz">Zugzeit <input type="number" id="zugzeit" inputmode="numeric" min="5" max="600" value="30"> s</label><div class="row">${g.rounds.length&&!ed?`<button type="button" class="ghost sm" data-undo data-g2="${esc(g.id)}">Letzte Runde löschen</button>`:''}<button class="ghost sm" data-finish>Spiel beenden</button><button class="ghost sm danger" data-del="${esc(g.id)}">${ui.confirm===g.id?'Wirklich verwerfen?':'Verwerfen'}</button></div></details></section>`;
 }
 function renderSpiel(){
   const act=games.filter(g=>g.status==='active').sort((a,b)=>b.created-a.created);
   const g=ui.open==='new'?null:(act.find(x=>x.id===ui.open)||act[0]);
-  const top=act.length?`<div class="gtop"><div class="chips">${act.map(x=>`<button class="chip fchip${g&&x.id===g.id?' on':''}" data-open="${esc(x.id)}">${esc(short(x.date)+' '+x.players.join(' '))}</button>`).join('')}<button class="chip fchip${g?'':' on'}" data-open="new">+ Neu</button></div>${g?seatLeg(g):''}</div>`:'';
+  const top=act.length?`<div class="gtop"><div class="chips">${act.map(x=>`<button class="chip fchip${g&&x.id===g.id?' on':''}" data-open="${esc(x.id)}">${esc(short(x.date)+' '+x.players.join(' '))}</button>`).join('')}<button class="chip fchip${g?'':' on'}" data-open="new">+ Neu</button>${g?`<button class="chip fchip" data-meister="${esc(g.id)}">${SANDUHR} Meister</button>`:''}</div>${g?seatLeg(g):''}</div>`:'';
   return top+(g?renderGame(g):renderNew());
 }
 const doneAll=()=>games.filter(g=>g.status==='done'&&g.rounds.length).sort(byDate);
@@ -880,6 +1022,7 @@ function render(){
   document.querySelectorAll('.fig').forEach(f=>{const c=charts[+f.dataset.c];if(c)(c.type==='line'?lineChart:barChart)(f,c.o)});
   requestAnimationFrame(()=>document.querySelectorAll('.scend').forEach(e=>{e.scrollLeft=e.scrollWidth}));
   const f=fid&&document.getElementById(fid);if(f&&f.tagName==='INPUT')f.focus();
+  uhrPaint();
   if(ui.hlScroll&&v==='historie'){const h=document.getElementById('hlgame');if(h){ui.hlScroll=false;requestAnimationFrame(()=>h.scrollIntoView({block:'start'}));}}
 }
 const CNT={jl:{c:'cj',n:'Jolly gehoben',max:6,ph:'J'},jn:{c:'cjm',n:'Jolly im Minus',max:6,ph:'J−'},ac:{c:'ca',n:'Asse',max:8,ph:'A'}};
@@ -950,7 +1093,7 @@ $('#app').addEventListener('click',e=>{
   else if(b.id==='start')startGame();
   else if(d.open){ui.open=d.open;if(d.open!=='new')ui.done=null;render();}
   else if((d.undo!=null||(d.finish!=null&&b.classList.contains('ghost')))&&!b.dataset.ok){const t=b.textContent;b.dataset.ok=1;b.textContent='Wirklich?';setTimeout(()=>{delete b.dataset.ok;b.textContent=t},4000);}
-  else if(d.undo!=null){ui.edit=null;const g=games.find(x=>x.id===(d.g2||b.closest('[data-g]').dataset.g));if(g){const k=g.rounds.length-1;persist({...g,rounds:g.rounds.slice(0,-1),aces:g.aces.slice(0,-1),jolly:g.jolly.slice(0,-1),jm:g.jm.slice(0,-1),zu:g.zu.slice(0,-1),hg:g.hg.slice(0,-1),pech:(g.pech||[]).slice(0,k),ts:g.ts.slice(0,-1),kor:g.kor.filter(x=>x!==k)});}}
+  else if(d.undo!=null){ui.edit=null;const g=games.find(x=>x.id===(d.g2||b.closest('[data-g]').dataset.g));if(g){const k=g.rounds.length-1;persist({...g,rounds:g.rounds.slice(0,-1),aces:g.aces.slice(0,-1),jolly:g.jolly.slice(0,-1),jm:g.jm.slice(0,-1),zu:g.zu.slice(0,-1),hg:g.hg.slice(0,-1),pech:(g.pech||[]).slice(0,k),ts:g.ts.slice(0,-1),kor:g.kor.filter(x=>x!==k),straf:(g.straf||[]).filter(x=>x!==k)});}}
   else if(d.finish!=null){const g=active();if(g){g.rounds.length?finish(g):persist(g,true);}}
   else if(d.reopen){const g=games.find(x=>x.id===d.reopen);if(g){ui.open=g.id;ui.done=null;persist({...g,status:'active'});location.hash='spiel';}}
   else if(d.metric!=null){ui.metric=+d.metric;render();}
