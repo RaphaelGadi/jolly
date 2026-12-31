@@ -8,7 +8,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='61';
+const APPVER='62';
 const ICPC='<svg class="ipc" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(-8 7 13)translate(-.7 0)" d="M7.4 13.4C3.4 10.8 1.6 8.5 1.6 6 1.6 4 3.1 2.4 5.1 2.4c1 0 1.9.4 2.5 1.1L6.6 6.2l1.9 1.7-1.1 5.5z"/><path transform="rotate(8 9 13)translate(.7 0)" d="M8.6 13.4c4-2.6 5.8-4.9 5.8-7.4 0-2-1.5-3.6-3.5-3.6-1 0-1.9.4-2.5 1.1L7.6 6.2l1.9 1.7z"/></svg>';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
 let games=[],loaded=false,blocks=[],rev=0;
@@ -164,6 +164,12 @@ function uhrStrafe(pts){
   uhrTun(u=>{const k=u.due.findIndex(d=>d.dev===UHR_DEV);if(k<0)return false;const d=u.due.splice(k,1)[0];
     if(pts)u.pend.push({sid:newId(),p:d.p,pts,c:d.c});if(u.on){u.t0=uhrJetzt();u.acc=0}}).then(uhrPflege);
 }
+let ausArm=0;
+function uhrAus(){ // zweimal tippen
+  const d=Date.now()-ausArm;if(d<300)return;
+  if(d<3000){ausArm=0;uhrStopp();return}
+  ausArm=Date.now();uhrPaint();setTimeout(uhrPaint,3100);
+}
 const uhrPunkte=(u,p)=>{const c=uhrOver(u,p),v=u.due.some(d=>d.p===p)?4:c%4;return [0,1,2,3].map(k=>`<i class="${k<v?'v':''}"></i>`).join('')};
 function uhrPaint(){
   const g=uhrSpiel(),u=UH&&g&&g.id===uhrId?UH:null;
@@ -172,7 +178,8 @@ function uhrPaint(){
 function uhrKopf(g,u){
   const c=document.querySelector('.gcard');if(!c||!g||c.dataset.gid!==g.id)return;
   const ths=[...c.querySelectorAll('table.rt thead th')];if(!ths.length)return;
-  ths[0].innerHTML=`<button type="button" class="ub${u&&u.on&&!u.pa?' on':''}" data-uh="taste" aria-label="Sanduhr starten oder anhalten"${u?'':' disabled'}>${SANDUHR}</button>${u&&u.on?'<button type="button" class="ub stop" data-uh="stopp" aria-label="Runde aus"><i></i></button>':''}`;
+  const st=u&&u.on?(u.pa?'pa':'on'):'',arm=Date.now()-ausArm<3000;
+  ths[0].innerHTML=`<button type="button" class="ub ${st}" data-uh="taste" aria-label="${st==='on'?'Pause':st==='pa'?'Weiter':'Sanduhr starten'}"${u?'':' disabled'}>${st==='on'?'<i class="ipz"></i>':st==='pa'?'<i class="ipl"></i>':SANDUHR}</button>${st?`<button type="button" class="ub stop${arm?' arm':''}" data-uh="aus" aria-label="Runde aus">${arm?'Aus?':'Aus'}</button>`:''}`;
   seq(g.players.length).forEach((p,k)=>{const th=ths[k+1];if(!th)return;
     let box=th.querySelector('.nz');
     if(!box){box=document.createElement('div');box.className='nz';while(th.firstChild)box.appendChild(th.firstChild);th.appendChild(box);th.insertAdjacentHTML('beforeend','<div class="pk"></div>')}
@@ -222,7 +229,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-uh],[data-meister]');if(!b)return;
   if(b.dataset.meister){uhrModus(b.dataset.meister);return}
   const a=b.dataset.uh;
-  if(a==='taste')uhrTaste();else if(a==='weiter'){if(meister&&UH&&!UH.on)uhrStart();else uhrWeiter()}else if(a==='stopp')uhrStopp();else if(a==='zu')uhrModus(null);else if(a==='keine')uhrStrafe(0);
+  if(a==='taste')uhrTaste();else if(a==='weiter'){if(meister&&UH&&!UH.on)uhrStart();else uhrWeiter()}else if(a==='stopp')uhrStopp();else if(a==='aus')uhrAus();else if(a==='zu')uhrModus(null);else if(a==='keine')uhrStrafe(0);
 });
 document.addEventListener('change',e=>{if(e.target.id!=='zugzeit')return;const v=Math.round(Number(e.target.value));if(v>=5&&v<=600)uhrTun(u=>{u.lim=v});else uhrPaint();});
 addEventListener('hashchange',uhrPoll);
