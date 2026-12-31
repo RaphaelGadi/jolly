@@ -8,7 +8,7 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()};
 const short=s=>s.slice(8)+'.'+s.slice(5,7)+'.';
 const dd=g=>g.nodate?g.date.slice(0,4)+', ohne Datum':short(g.date)+g.date.slice(2,4);
-const APPVER='59';
+const APPVER='60';
 const ICPC='<svg class="ipc" viewBox="0 0 16 16" aria-hidden="true"><path transform="rotate(-8 7 13)translate(-.7 0)" d="M7.4 13.4C3.4 10.8 1.6 8.5 1.6 6 1.6 4 3.1 2.4 5.1 2.4c1 0 1.9.4 2.5 1.1L6.6 6.2l1.9 1.7-1.1 5.5z"/><path transform="rotate(8 9 13)translate(.7 0)" d="M8.6 13.4c4-2.6 5.8-4.9 5.8-7.4 0-2-1.5-3.6-3.5-3.6-1 0-1.9.4-2.5 1.1L7.6 6.2l1.9 1.7z"/></svg>';
 const ICZU='<svg class="ilk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7.2" width="9.6" height="7" rx="1.8"/><path d="M5.4 7.2V5.3a2.6 2.6 0 015.2 0v1.9"/></svg>';
 let games=[],loaded=false,blocks=[],rev=0;
@@ -458,7 +458,7 @@ function renderNew(){
   <h3 style="margin:16px 0 4px">Wer teilt zuerst aus?</h3>
   <div class="chips">${ui.sel.length?ui.sel.map(n=>`<button class="chip${ui.dealer===n?' on':''}" data-dealer="${esc(n)}">${esc(n)}</button>`).join(''):'<span class="mute">Zuerst die Plätze besetzen.</span>'}</div>
   <p class="mute mb12">Danach wird im Uhrzeigersinn weitergegeben: Platz 1, 2, 3, 4.</p>
-  <form class="row" id="addP"><input id="pname" placeholder="Neuer Spieler (z. B. RA)" maxlength="12" pattern="[0-9A-Za-zÄÖÜäöüß .\-]+" title="Buchstaben, Ziffern, Punkt, Bindestrich" autocomplete="off" style="flex:1 1 180px;width:auto"><button>Hinzufügen</button></form>
+  <form class="row" id="addP"><input id="pname" placeholder="Neuer Spieler" maxlength="12" pattern="[0-9A-Za-zÄÖÜäöüß .\-]+" title="Buchstaben, Ziffern, Punkt, Bindestrich" autocomplete="off" style="flex:1 1 180px;width:auto"><button>Hinzufügen</button></form>
   <div class="row mt14"><label style="flex:0 1 220px">Datum<input id="gdate" type="date" value="${esc(ui.dateSet&&ui.date?ui.date:today())}"></label></div>
   <p class="mute">Gespielt wird bis 1.000 Punkte, die meisten Punkte gewinnen.</p>
   <div class="row"><button class="pri" id="start"${ui.sel.length<2?' disabled':''}>Spiel starten</button>${ui.sel.length?'<button class="ghost" id="clr">Neu zuordnen</button>':''}${ns&&!ui.prefill?'<button class="ghost" id="preset">Wie letztes Spiel</button>':''}</div></section>`;
@@ -985,7 +985,7 @@ function renderStats(){
     ['Sanduhr · gesamt',[['Strafen','sn',-1,i0],['Strafpunkte','sp',-1,i0]]]];
   const kzRow=([lab,k,dir,fmt])=>{const vs=kzP.map(p=>kv(p,k));const ok=vs.filter(v=>v!=null);if(!ok.length)return '';const best=dir>0?Math.max(...ok):Math.min(...ok),same=ok.every(v=>v===ok[0]);
     return `<tr><td class="lb">${lab}</td>${vs.map(v=>`<td>${v==null?'<span class="mute">–</span>':(!same&&ok.length>1&&v===best?`<span class="bv">${fmt(v)}</span>`:fmt(v))}</td>`).join('')}</tr>`};
-  const ajc=kzP.length?`<section class="card"><h2>Kennzahlen</h2><p class="mute" style="margin:-4px 0 6px">Grün = Bestwert</p><div class="kzw"><table class="kz"><thead><tr><th></th>${kzP.map(p=>`<th><span class="kzd" style="background:${colorHex(p)}"></span>${esc(p)}</th>`).join('')}</tr></thead><tbody>${KG.map(([g,rows])=>{const body=rows.map(kzRow).join('');return body?`<tr><td colspan="${kzP.length+1}" class="gh">${g}</td></tr>${body}`:''}).join('')}</tbody></table></div><p class="mute kzn">Absturz ≤ −100 · Höhenflug ≥ +200 · Handglatte gesamt</p></section>`:'';
+  const ajc=kzP.length?`<section class="card"><h2>Kennzahlen</h2><p class="mute" style="margin:-4px 0 8px">Grün = Bestwert</p><div class="kzw"><table class="kz"><thead><tr><th></th>${kzP.map(p=>`<th><span class="kzd" style="background:${colorHex(p)}"></span>${esc(p)}</th>`).join('')}</tr></thead><tbody>${KG.map(([g,rows])=>{const body=rows.map(kzRow).join('');return body?`<tr><td colspan="${kzP.length+1}" class="gh">${g}</td></tr>${body}`:''}).join('')}</tbody></table></div><p class="mute kzn">Absturz ≤ −100 · Höhenflug ≥ +200 · Handglatte gesamt</p></section>`:'';
   const SS=[0,1,2,3].map(()=>({g:0,c:[0,0,0,0],pts:0}));
   for(const g of list){const t=totals(g),pl=places(g),n=g.players.length;if(n!==4)continue;g.players.forEach((_,i)=>{const x=SS[i];x.g++;x.pts+=t[i];x.c[catOf(g,i)]++;});}
   const pct=(a,b)=>b?Math.round(a/b*100):0;
