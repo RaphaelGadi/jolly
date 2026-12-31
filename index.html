@@ -325,8 +325,8 @@ table.rt .mk em{display:inline-flex;align-items:center;gap:2px;border-radius:8px
 .mk .hgm{background:linear-gradient(135deg,#f6c445,#d99a00);color:#3d2c00}
 .mk .ak{background:#e6eefb;color:#1f4f9e}
 table.rt tfoot td{border-radius:0}
-table.rt tfoot tr:first-child td:nth-child(2){border-top-left-radius:14px;border-bottom-left-radius:14px}
-table.rt tfoot tr:first-child td:last-child{border-top-right-radius:14px;border-bottom-right-radius:14px}
+table.rt tfoot tr.sum td:nth-child(2){border-top-left-radius:14px;border-bottom-left-radius:14px}
+table.rt tfoot tr.sum td:last-child{border-top-right-radius:14px;border-bottom-right-radius:14px}
 table.rt tfoot tr.xtr td{padding-top:8px;vertical-align:top}
 table.rt tfoot tr.xtr .mk{gap:4px}
 table.rt tfoot tr.xtr .mk em{font-size:12px;line-height:18px;padding:1px 8px}
@@ -654,6 +654,49 @@ th.rot .pk i{background:#ffffff66}th.rot .pk i.v{background:#fff}
 #strafdlg input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:2px solid #dfe5e2;border-radius:12px}#strafdlg input.bad{border-color:#c8372d}
 #strafdlg div{display:flex;justify-content:flex-end;gap:8px}
 #strafdlg button{padding:12px 16px;border:0;border-radius:12px;background:#eef2f0;font:700 16px Inter,sans-serif}#strafdlg div button:last-child{background:#1f8a5f;color:#fff}
+.z3 .dv{display:inline}.xc{display:none}table.rt tr.xtr.nur{display:none}
+.gcard table.rt thead th:not(:first-child)::after{content:"";display:block;width:min(200px,80%);height:8px;margin:8px auto 0;border-radius:999px;background:linear-gradient(90deg,var(--c) var(--w),#eef1f0 var(--w))}
+.gcard table.rt thead th.am::after,.gcard table.rt thead th.gelb::after,.gcard table.rt thead th.rot::after{background:linear-gradient(90deg,var(--c) var(--w),#fff var(--w))}
+/* Tablet quer: Spiel füllt den Schirm, Runden scrollen, Eingabe und Summen bleiben unten */
+@media (min-width:1180px) and (min-height:700px){
+body:has(.gcard) .wrap{height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;padding:8px 20px calc(8px + env(safe-area-inset-bottom))}
+body:has(.gcard) .wrap>p:last-child{display:none}
+body:has(.gcard) #status{align-self:flex-start;margin:0 0 4px 8px}
+body:has(.gcard) #app{flex:1;min-height:0;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:8px;align-items:center}
+body:has(.gcard) .gtop,body:has(.gcard) .gcard,body:has(.gcard) .gcard .roundf{display:contents}
+body:has(.gcard) #app>.goal{grid-area:1/1/2/-1;margin:0 0 8px}
+body:has(.gcard) .gcard .rtw{grid-area:2/1/3/-1;align-self:stretch;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--card);border-radius:16px;box-shadow:0 4px 16px rgb(0 0 0/.05);padding:0 16px}
+body:has(.gcard) .gcard .err{grid-area:3/1/4/-1;margin:8px 0 0}
+body:has(.gcard) .sleg{grid-area:4/1;margin:8px 0 0}
+body:has(.gcard) .gtop .chips{grid-area:4/2;margin:8px 0 0;max-width:460px}
+body:has(.gcard) .gcard .savebar{grid-area:4/3;margin:8px 0 0}
+body:has(.gcard) .gcard .ch{grid-area:4/4;margin:8px 0 0}
+body:has(.gcard) .gcard .ch h2{display:none}
+body:has(.gcard) .gcard .gdl{font-size:0}body:has(.gcard) .gcard .gdl input{font-size:14px;min-height:40px}
+body:has(.gcard) .gcard details.more{grid-area:4/5;position:relative;margin:8px 0 0;border:0;padding:0}
+body:has(.gcard) .gcard details.more summary{padding:12px 4px;white-space:nowrap}
+body:has(.gcard) .gcard details.more .mm{position:absolute;right:0;bottom:100%;z-index:20;width:560px;max-height:70dvh;overflow:auto;box-sizing:border-box;padding:16px;background:var(--card);border-radius:16px;box-shadow:0 8px 32px rgb(0 0 0/.22)}
+body:has(.gcard) .gcard table.rt th{font-size:32px;font-weight:800;padding-top:8px}
+body:has(.gcard) .gcard table.rt th:first-child,body:has(.gcard) .gcard table.rt td:first-child{width:56px}
+body:has(.gcard) .gcard table.rt tbody td{height:70px;padding:4px}
+body:has(.gcard) .gcard .z3{display:grid;grid-template-columns:minmax(0,1fr) 96px minmax(0,1fr);align-items:center;column-gap:8px}
+body:has(.gcard) .gcard .z3 small{display:contents}
+body:has(.gcard) .gcard .z3 .st{grid-area:1/2;font-size:32px;font-weight:800}
+body:has(.gcard) .gcard .z3 .dv{grid-area:1/3;justify-self:start;font-size:18px;font-weight:600}
+body:has(.gcard) .gcard .z3 .mk{grid-area:1/1;justify-self:end;justify-content:flex-end;margin:0}
+body:has(.gcard) .gcard table.rt .mk em{font-size:14px;line-height:22px}
+body:has(.gcard) .gcard table.rt tfoot{position:sticky;bottom:0;z-index:2;background:var(--card)}
+body:has(.gcard) .gcard table.rt tfoot tr.chr{display:none}
+body:has(.gcard) .gcard table.rt tr.xtr.nur{display:table-row}
+body:has(.gcard) .gcard table.rt tfoot tr.xtr td{padding-bottom:12px}
+body:has(.gcard) .gcard tr.xtr .xc{display:inline-block;margin-left:12px;font:600 16px Inter,sans-serif;color:var(--mute);vertical-align:top}
+body:has(.gcard) .gcard tr.xtr .xc.top{font-weight:800;color:#14603d}
+body:has(.gcard) .gcard tr.inrow .ent input{width:calc(100% - 16px);max-width:264px;min-height:44px!important;height:44px!important}
+body:has(.gcard) .gcard tr.inrow .tg{display:flex!important;justify-content:space-between;width:min(272px,100%);margin:4px auto 0!important}
+body:has(.gcard) .gcard tr.inrow .tg .cnt,body:has(.gcard) .gcard tr.inrow .tg .zub{width:44px!important;height:44px!important;border:4px solid transparent!important;background-clip:padding-box!important;box-shadow:none;font-size:14px;font-weight:600}
+body:has(.gcard) .gcard tr.inrow .tg .cnt:not(.on){opacity:.7}
+}
+table.rt tfoot tr.inrow td{font-size:16px}
 </style>
 </head>
 <body>
